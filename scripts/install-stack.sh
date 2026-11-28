@@ -817,7 +817,7 @@ if [[ "${SERVER_FLAVOR}" == "go" ]]; then
   COMPOSE_ARGS+=(-f "${GO_SERVER_COMPOSE_FILE}")
   echo "[install] Go server (beta). Use --server kotlin to run the Kotlin server instead."
 else
-  echo "[install] Kotlin server. Use --server go to switch to the Go server."
+  echo "[install] Kotlin server. Moving to the Go server (beta) is recommended: run the installer with --server go."
 fi
 if [[ -f "${INSTALL_DIR}/docker-compose.override.yml" ]]; then
   CUSTOM_COMPOSE_FILE="${INSTALL_DIR}/docker-compose.override.yml"
