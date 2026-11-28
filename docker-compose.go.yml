@@ -1,4 +1,4 @@
-# The Go server in place of the Kotlin one: same API, database, secrets and settings.
+# The Go server (beta) in place of the Kotlin one: same API, database, secrets and settings.
 # install-stack.sh adds this file to new installs and with --server go, and keeps it on updates; --server kotlin takes
 # it out again.
 services:
