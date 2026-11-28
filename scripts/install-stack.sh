@@ -14,6 +14,8 @@ SERVER_FLAVOR=""
 REF_SET=0
 TYPETYPE_VERSION=""
 IMAGE_CHANNEL=""
+# Written by earlier installers; the Go server now follows TYPETYPE_VERSION like the other images.
+GO_SERVER_LATEST_IMAGE="ghcr.io/typetype-video/typetype-server-go:latest"
 INSTALL_DIR_SET=0
 ENV_FILE_CREATED=0
 BACKUP_DIR=""
@@ -568,16 +570,48 @@ choose_twitch() {
 # The server is kept from one run to the next in TYPETYPE_SERVER. A new install gets the Go server; an install made
 # before that setting existed ran the Kotlin server and keeps it until --server go.
 choose_server() {
+  local explicit=0
   if [[ -n "${SERVER_FLAVOR}" ]]; then
-    return 0
-  fi
-  if [[ ! -f "${INSTALL_DIR}/.env" ]]; then
+    explicit=1
+  elif [[ ! -f "${INSTALL_DIR}/.env" ]]; then
     SERVER_FLAVOR="go"
   elif [[ "$(get_env_var "${INSTALL_DIR}/.env" "TYPETYPE_SERVER")" == "go" ]]; then
     SERVER_FLAVOR="go"
   else
     SERVER_FLAVOR="kotlin"
   fi
+  if [[ "${SERVER_FLAVOR}" != "go" ]] || go_server_image_exists; then
+    return 0
+  fi
+  if [[ ${explicit} -eq 1 ]]; then
+    echo "[install] The Go server images start with TypeType 1.21.0: pin 1.21.0 or later, or use --server kotlin." >&2
+    exit 1
+  fi
+  echo "[install] TypeType $(pinned_version) has no Go server image: keeping the Kotlin server."
+  SERVER_FLAVOR="kotlin"
+}
+
+pinned_version() {
+  if [[ "${IMAGE_CHANNEL}" == "version" ]]; then
+    echo "${TYPETYPE_VERSION}"
+  elif [[ -z "${IMAGE_CHANNEL}" && -f "${INSTALL_DIR}/.env" ]]; then
+    get_env_var "${INSTALL_DIR}/.env" "TYPETYPE_VERSION"
+  fi
+}
+
+# The Go server images carry the TypeType version from 1.21.0 on, like the other images; a beta stack or an image set
+# by hand does not depend on it.
+go_server_image_exists() {
+  local image="" version
+  if [[ -f "${INSTALL_DIR}/.env" ]]; then
+    image="$(get_env_var "${INSTALL_DIR}/.env" "TYPETYPE_GO_SERVER_IMAGE")"
+  fi
+  if [[ ${BETA_STACK} -eq 1 || ( -n "${image}" && "${image}" != "${GO_SERVER_LATEST_IMAGE}" ) ]]; then
+    return 0
+  fi
+  version="$(pinned_version)"
+  [[ "${version}" =~ ^([0-9]+)\.([0-9]+)\.[0-9]+$ ]] || return 0
+  (( BASH_REMATCH[1] > 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] >= 21) ))
 }
 
 ensure_server_env() {
@@ -588,13 +622,10 @@ ensure_server_env() {
   fi
   local image
   image="$(get_env_var "${env_file}" "TYPETYPE_GO_SERVER_IMAGE")"
-  if [[ ${BETA_STACK} -eq 1 && ( -z "${image}" || "${image}" == "ghcr.io/typetype-video/typetype-server-go:latest" ) ]]; then
+  if [[ ${BETA_STACK} -eq 1 && ( -z "${image}" || "${image}" == "${GO_SERVER_LATEST_IMAGE}" ) ]]; then
     set_env_var "${env_file}" "TYPETYPE_GO_SERVER_IMAGE" "ghcr.io/typetype-video/typetype-server-go-beta:beta"
-  elif [[ ${BETA_STACK} -eq 0 && "${image}" == "ghcr.io/typetype-video/typetype-server-go-beta:beta" ]]; then
-    set_env_var "${env_file}" "TYPETYPE_GO_SERVER_IMAGE" "ghcr.io/typetype-video/typetype-server-go:latest"
-  fi
-  if [[ -n "${TYPETYPE_VERSION}" ]]; then
-    echo "[install] The Go server has its own versions: it follows its latest release, not --version or --rc."
+  elif [[ ${BETA_STACK} -eq 0 && ( "${image}" == "ghcr.io/typetype-video/typetype-server-go-beta:beta" || "${image}" == "${GO_SERVER_LATEST_IMAGE}" ) ]]; then
+    set_env_var "${env_file}" "TYPETYPE_GO_SERVER_IMAGE" ""
   fi
 }
 
