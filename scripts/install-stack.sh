@@ -63,7 +63,7 @@ Options:
   --yes                 Start Docker automatically without prompts
   --recommender         Add the optional recommender (experimental)
   --twitch              Add the optional Twitch support (TypeType-Live)
-  --server <go|kotlin>  Server to run: kotlin (default) or the experimental Go server; kept on updates
+  --server <go|kotlin>  Server to run: go (default for new installs) or kotlin; kept on updates
   --download-only       Download/update files only, do not start Docker
   --source-dir <path>   Copy files from a local repo path (advanced)
   -h, --help            Show this help
@@ -565,13 +565,15 @@ choose_twitch() {
   fi
 }
 
-# The server is kept from one run to the next in TYPETYPE_SERVER; without --server and without that setting it is
-# the Kotlin server.
+# The server is kept from one run to the next in TYPETYPE_SERVER. A new install gets the Go server; an install made
+# before that setting existed ran the Kotlin server and keeps it until --server go.
 choose_server() {
   if [[ -n "${SERVER_FLAVOR}" ]]; then
     return 0
   fi
-  if [[ -f "${INSTALL_DIR}/.env" && "$(get_env_var "${INSTALL_DIR}/.env" "TYPETYPE_SERVER")" == "go" ]]; then
+  if [[ ! -f "${INSTALL_DIR}/.env" ]]; then
+    SERVER_FLAVOR="go"
+  elif [[ "$(get_env_var "${INSTALL_DIR}/.env" "TYPETYPE_SERVER")" == "go" ]]; then
     SERVER_FLAVOR="go"
   else
     SERVER_FLAVOR="kotlin"
@@ -813,7 +815,9 @@ choose_server
 if [[ "${SERVER_FLAVOR}" == "go" ]]; then
   GO_SERVER_COMPOSE_FILE="${INSTALL_DIR}/docker-compose.go.yml"
   COMPOSE_ARGS+=(-f "${GO_SERVER_COMPOSE_FILE}")
-  echo "[install] Go server (experimental) in place of the Kotlin server."
+  echo "[install] Go server. Use --server kotlin to run the Kotlin server instead."
+else
+  echo "[install] Kotlin server. Use --server go to switch to the Go server."
 fi
 if [[ -f "${INSTALL_DIR}/docker-compose.override.yml" ]]; then
   CUSTOM_COMPOSE_FILE="${INSTALL_DIR}/docker-compose.override.yml"
