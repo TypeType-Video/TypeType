@@ -129,7 +129,7 @@ compose() {
 }
 
 garage_exec() {
-  compose exec -T garage /garage "$@"
+  compose exec -T garage /garage "$@" </dev/null
 }
 
 echo "[garage-bootstrap] starting garage service if needed..."
