@@ -28,4 +28,4 @@ compose() {
 
 # Remove the persistent container created by stacks predating one-shot init.
 compose rm -f -s typetype-init >/dev/null 2>&1 || true
-compose run --rm typetype-init
+compose run --rm -T typetype-init </dev/null
