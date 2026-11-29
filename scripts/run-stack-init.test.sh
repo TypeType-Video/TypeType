@@ -18,4 +18,4 @@ FAKE_DOCKER_LOG="$temporary/docker.log" \
   "$repository/scripts/run-stack-init.sh"
 
 grep -Fq 'rm -f -s typetype-init' "$temporary/docker.log"
-grep -Fq 'run --rm typetype-init' "$temporary/docker.log"
+grep -Fq 'run --rm -T typetype-init' "$temporary/docker.log"
