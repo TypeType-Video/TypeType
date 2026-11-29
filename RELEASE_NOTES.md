@@ -1,3 +1,72 @@
+# TypeType 1.21.0
+
+TypeType 1.21.0 makes the Go server the default for new installs, lets u control TypeType TV from ur phone, brings Twitch live notifications and saved Twitch VODs, and starts videos faster on the web. Web, server, token, downloader and Live are all 1.21.0.
+
+## The Go server is now the default
+
+- New installs run the Go server. Existing installs keep the server they have; u can move with `--server go` (read [The Go server](https://typetype-video.github.io/Docs-TypeType/self-hosting/go-server) first).
+- The Go server is now in beta and carries the TypeType version, so it is 1.21.0 like the rest of the stack.
+- The Kotlin server stays available with `--server kotlin`, and everything the Go server writes stays readable by it.
+
+## Control ur TV from ur phone
+
+With TypeType TV 0.9.0 and TypeType for Android 1.14.0 signed in to the same account, the Android app becomes a remote for the TV:
+
+- Move and select with a pad or a touchpad, go back or home, and type a search.
+- Play, pause, seek and skip, and turn the volume up, down or off, also with the phone's own volume keys.
+- Send a video to the TV with Play on TV in the menu of any video.
+- Rename the TV from the phone or from the TV's settings, and wake it from its screensaver.
+
+The remote needs the Go server.
+
+## Twitch
+
+- Get a notification when a followed Twitch channel goes live, in the bell and in Settings, and switch it off per channel, also from the channel's page (#457).
+- Save Twitch past broadcasts to playlists, favourites and Watch later (#446).
+- When the follow state of a channel cannot be read, the button offers a retry instead of showing "Follow" (#462).
+
+## Faster starts
+
+- The player asks for the stream as soon as u open a video, before the page is drawn.
+- hls.js and dash.js load only for the streams that need them, and the Video.js player no longer carries Vidstack.
+- NicoNico and Bilibili videos start before their related videos load, and the covers of the playlist panel come after the first frame.
+
+## New
+
+- Tyme and Piko now show while a page loads or fails, a different reaction each time.
+- The digit keys seek by position, like on YouTube.
+- Escape leaves the search fields.
+- The language and theme pickers stay in Settings once u are signed in.
+
+## Fixes
+
+- Turning on animated Twitch emotes no longer crashes WebKit browsers such as Orion (#441).
+- No more focus outline around the video in fullscreen (#448).
+- Turning off Continue watching also hides the continue row of the home recommendations (#456).
+- HDR formats are offered only on an HDR display.
+- The watch player stays in place when the related videos arrive, and related videos come before the comments on mobile.
+- BiliBili audio-only playback works in Video.js.
+- A collaboration video is named after its first channel in search and channel tabs.
+- Video titles stay in their original language, and view counts read right.
+- The token service renews its YouTube identity before its hourly limit, so playback no longer stops on a busy instance.
+
+## The website
+
+[typetype.video](https://typetype.video) has a new home page. It opens on a comparison of TypeType with the other ways to watch YouTube without YouTube: how fast each one starts a video and what each one supports, with a "How to read this" box under the race that explains what "not counted" and "not played" mean. The rest of the site follows, from the features to "Host your own", and every page now fits a phone.
+
+## Thanks
+
+- @Toastienergy reported the WebKit emote crash, the fullscreen outline, the Continue watching row and the follow button, asked for Twitch live notifications and saved VODs, and sponsors TypeType every month. Thank u!
+- @Aquarius-Situla was the first to bring Tyme and Piko into the loading and error screens, in place of the third-party reactions.
+
+If u want to support TypeType, please share it with others! If u want to support it financially, like @Toastienergy does, u can sponsor it through [GitHub Sponsors](https://github.com/sponsors/Priveetee)!
+
+## Updating
+
+Every image of this release is 1.21.0, so update them all together. Follow the [update guide](https://typetype-video.github.io/Docs-TypeType/self-hosting/maintenance).
+
+If necessary, follow the [rollback guide](https://typetype-video.github.io/Docs-TypeType/self-hosting/rollback).
+
 # TypeType 1.20.0
 
 TypeType 1.20.0 brings a server rewritten in Go, experimental for now and the future of TypeType, starts videos faster, lets u hide watched videos right from ur subscriptions, filters Twitch lives by language, and fixes a long list of things u reported. Web, server, token, downloader and Live are all 1.20.0.
