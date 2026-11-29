@@ -145,6 +145,65 @@ if grep -q 'docker-compose.go.yml' "$docker_log"; then
 fi
 grep -Fxq 'TYPETYPE_SERVER=kotlin' "${kotlin_install_dir}/.env"
 
+old_install_dir="${temporary}/old-version-stack"
+: > "$docker_log"
+PATH="${fake_bin}:${PATH}" \
+FAKE_DOCKER_LOG="$docker_log" \
+FAKE_PYTHON_LOG="$python_log" \
+  bash "${repository}/scripts/install-stack.sh" \
+    --source-dir "$repository" \
+    --dir "$old_install_dir" \
+    --version 1.20.0 \
+    --download-only \
+    --yes > "${temporary}/old-version.log"
+
+if grep -q 'docker-compose.go.yml' "$docker_log"; then
+  echo "a release before 1.21.0 has no Go server image and must keep Kotlin" >&2
+  exit 1
+fi
+grep -Fxq 'TYPETYPE_SERVER=kotlin' "${old_install_dir}/.env"
+
+if PATH="${fake_bin}:${PATH}" \
+  FAKE_DOCKER_LOG="$docker_log" \
+  FAKE_PYTHON_LOG="$python_log" \
+  bash "${repository}/scripts/install-stack.sh" \
+    --source-dir "$repository" \
+    --dir "${temporary}/old-go-stack" \
+    --version 1.20.0 \
+    --server go \
+    --download-only \
+    --yes > "${temporary}/old-go.log" 2>&1; then
+  echo "--server go must refuse a release before 1.21.0" >&2
+  exit 1
+fi
+
+pinned_go_dir="${temporary}/pinned-go-stack"
+: > "$docker_log"
+PATH="${fake_bin}:${PATH}" \
+FAKE_DOCKER_LOG="$docker_log" \
+FAKE_PYTHON_LOG="$python_log" \
+  bash "${repository}/scripts/install-stack.sh" \
+    --source-dir "$repository" \
+    --dir "$pinned_go_dir" \
+    --version 1.21.0 \
+    --download-only \
+    --yes > "${temporary}/pinned-go.log"
+
+grep -q 'compose .*docker-compose.go.yml .*config -q ' "$docker_log"
+grep -Fxq 'TYPETYPE_SERVER=go' "${pinned_go_dir}/.env"
+grep -Fxq 'TYPETYPE_VERSION=1.21.0' "${pinned_go_dir}/.env"
+
+printf 'TYPETYPE_GO_SERVER_IMAGE=ghcr.io/typetype-video/typetype-server-go:latest\n' >> "${pinned_go_dir}/.env"
+PATH="${fake_bin}:${PATH}" \
+FAKE_DOCKER_LOG="$docker_log" \
+FAKE_PYTHON_LOG="$python_log" \
+  bash "${repository}/scripts/install-stack.sh" \
+    --source-dir "$repository" \
+    --dir "$pinned_go_dir" \
+    --download-only \
+    --yes > /dev/null
+grep -Fxq 'TYPETYPE_GO_SERVER_IMAGE=' "${pinned_go_dir}/.env"
+
 twitch_install_dir="${temporary}/twitch-stack"
 : > "$docker_log"
 PATH="${fake_bin}:${PATH}" \

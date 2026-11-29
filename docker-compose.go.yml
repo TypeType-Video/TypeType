@@ -3,7 +3,7 @@
 # it out again.
 services:
   typetype-server:
-    image: ${TYPETYPE_GO_SERVER_IMAGE:-ghcr.io/typetype-video/typetype-server-go:latest}
+    image: ${TYPETYPE_GO_SERVER_IMAGE:-ghcr.io/typetype-video/typetype-server-go:${TYPETYPE_VERSION:-latest}}
     user: "100:101"
     healthcheck:
       test: ["CMD", "/ko-app/typetype-server", "health"]
