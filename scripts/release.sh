@@ -4,6 +4,8 @@ shopt -s inherit_errexit
 
 COMPONENTS=(web server server-go token downloader live)
 REMOTE_BASE="${TYPETYPE_RELEASE_REMOTE_BASE:-https://github.com/TypeType-Video}"
+OWNER="${REMOTE_BASE##*/}"
+GH="${TYPETYPE_RELEASE_GH:-gh}"
 WORK_DIR="${TYPETYPE_RELEASE_DIR:-${XDG_CACHE_HOME:-${HOME}/.cache}/typetype-release}"
 ASSUME_YES=0
 
@@ -15,6 +17,7 @@ Usage:
   scripts/release.sh status <version>
   scripts/release.sh rc <version> <component>... [--yes]
   scripts/release.sh final <version> [--yes]
+  scripts/release.sh tag <version> [--yes]
 
 Components: web, server, server-go, token, downloader, live, or all.
 
@@ -22,10 +25,13 @@ Components: web, server, server-go, token, downloader, live, or all.
   rc      Move staging to dev and tag the next v<version>-rc.N. The CI publishes
           the <version>-rc.N image and moves the rc tag. The staging branch of this
           repository also moves to dev, so the installer's --rc gets matching stack files.
-  final   Move main to staging and tag v<version> in every component, even the
-          ones that did not change. The CI publishes <version> and moves latest.
-          A component whose staging differs from main needs an rc on its staging,
-          and main must not have commits that staging lacks.
+  final   Open a release/<version> pull request from staging to main in every
+          component whose main differs from staging. A component whose staging
+          differs from main needs an rc on its staging, and main must not have
+          commits that staging lacks, apart from earlier release merges.
+  tag     Once every release pull request is merged, tag v<version> on staging in
+          every component, even the ones that did not change, and delete the
+          release branches. The CI publishes <version> and moves latest.
 EOF
 }
 
@@ -169,26 +175,61 @@ release_candidate() {
   log "stack: staging moved to dev"
 }
 
+main_only_has_releases() {
+  local directory="$1" commit
+  for commit in $(git -C "${directory}" rev-list origin/staging..origin/main); do
+    git -C "${directory}" rev-parse --verify --quiet "${commit}^2" >/dev/null || return 1
+    git -C "${directory}" diff --quiet "${commit}^2" "${commit}" || return 1
+  done
+}
+
 final_release() {
+  local version="$1" component directory repository
+  local -a changed=()
+  for component in "${COMPONENTS[@]}"; do
+    directory="$(checkout "${component}")"
+    has_tag "${directory}" "v${version}" && fail "${component} already has v${version}"
+    has_branch "${directory}" staging || fail "${component} has no staging branch, run rc first"
+    main_only_has_releases "${directory}" \
+      || fail "${component} main has commits that are not on staging, merge main into dev first"
+    if git -C "${directory}" merge-base --is-ancestor origin/staging origin/main; then
+      log "${component}: main already matches staging"
+      continue
+    fi
+    [[ -n "$(staging_rc "${directory}" "${version}")" ]] \
+      || fail "${component} staging differs from main and has no v${version}-rc tag"
+    changed+=("${component}")
+    log "${component}: release/${version} -> main from staging $(git -C "${directory}" rev-parse --short origin/staging)"
+  done
+  confirm "Open the TypeType ${version} release pull requests?" || fail "Stopped, nothing was pushed"
+  for component in "${changed[@]}"; do
+    repository="$(repository_of "${component}")"
+    directory="${WORK_DIR}/${repository}"
+    git -C "${directory}" push --quiet origin "refs/remotes/origin/staging:refs/heads/release/${version}"
+    "${GH}" pr create --repo "${OWNER}/${repository}" --base main --head "release/${version}" \
+      --title "chore: release TypeType ${version}" --body "Brings staging into main for TypeType ${version}."
+  done
+  log "Merge each pull request once its CI passed, then run: scripts/release.sh tag ${version}"
+}
+
+tag_release() {
   local version="$1" component directory
   for component in "${COMPONENTS[@]}"; do
     directory="$(checkout "${component}")"
     has_tag "${directory}" "v${version}" && fail "${component} already has v${version}"
     has_branch "${directory}" staging || fail "${component} has no staging branch, run rc first"
-    git -C "${directory}" merge-base --is-ancestor origin/main origin/staging \
-      || fail "${component} main has commits that are not on staging, merge main into dev first"
-    if ! git -C "${directory}" diff --quiet origin/main origin/staging \
-      && [[ -z "$(staging_rc "${directory}" "${version}")" ]]; then
-      fail "${component} staging differs from main and has no v${version}-rc tag"
-    fi
-    log "${component}: main <- staging $(git -C "${directory}" rev-parse --short origin/staging), tag v${version}"
+    git -C "${directory}" merge-base --is-ancestor origin/staging origin/main \
+      || fail "${component} main does not have staging yet, merge its release/${version} pull request first"
+    log "${component}: tag v${version} on staging $(git -C "${directory}" rev-parse --short origin/staging)"
   done
-  confirm "Release TypeType ${version} in every component?" || fail "Stopped, nothing was pushed"
+  confirm "Tag TypeType ${version} in every component?" || fail "Stopped, nothing was pushed"
   for component in "${COMPONENTS[@]}"; do
     directory="${WORK_DIR}/$(repository_of "${component}")"
     git -C "${directory}" tag -a "v${version}" -m "TypeType ${version}" origin/staging
-    git -C "${directory}" push --quiet origin "refs/remotes/origin/staging:refs/heads/main"
     git -C "${directory}" push --quiet origin "refs/tags/v${version}"
+    if has_branch "${directory}" "release/${version}"; then
+      git -C "${directory}" push --quiet origin --delete "release/${version}"
+    fi
     log "${component}: released v${version}"
   done
   log "Now publish the TypeType ${version} release notes and tag v${version} in the TypeType repository"
@@ -212,6 +253,7 @@ main() {
     status) status "${version}" ;;
     rc) release_candidate "${version}" "${arguments[@]:2}" ;;
     final) final_release "${version}" ;;
+    tag) tag_release "${version}" ;;
     *) usage >&2; exit 1 ;;
   esac
 }
