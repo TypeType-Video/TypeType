@@ -1,3 +1,130 @@
+# TypeType 1.22.0
+
+TypeType 1.22.0 is the biggest release since the Go server. TypeType now runs plugins, so ur instance can add services beyond YouTube, Bilibili, NicoNico and Twitch, starting with PeerTube. TypeType comes to Kodi, YouTube playback stops falling over after a minute or two, Auto quality follows ur connection, downloads are redone, and u can delete ur account. Web, servers, token, downloader and Live are all 1.22.0.
+
+## Plugins
+
+A plugin adds a whole service to TypeType: its search, home, channels, videos, comments and links. Once installed, the service shows up next to YouTube in the service picker, in search and in Settings, on the web, TV, Android and Kodi apps. A link from that service opens in TypeType like a YouTube link does.
+
+**For viewers**
+- Pick a plugin service in the service picker and use it like the others: search, filters, channels, comments, history, playlists, Watch later.
+- Plugin videos get readable watch links, their own images, and play from links the instance signs.
+- When a plugin or the site behind it fails, the error says which one, instead of a generic "something went wrong". While a stream is retried, the player names the site it is waiting for.
+
+**For admins**
+- Plugins are off until u turn them on for the whole server. Nothing changes on ur instance until u do.
+- The admin console has a catalog: browse it, install a plugin, update it, or roll back to the previous version. A plugin installs only if its own tests pass on ur server.
+- Two catalogs are listed:
+  - **Official**: plugins I write and maintain, on by default, starting with **PeerTube 1.0.0**.
+  - **Community**: plugins written by others and provided as-is, off until u turn it on. I don't review their code, the sites they reach or how they behave; I only check that the entry is well formed, the source is public and the build is attested. Install them at ur own risk.
+- U can add ur own catalog sources.
+- Each installed plugin lists its state, its icon and its settings. U see every site it wants to reach and approve them before it can.
+- Two plugins can't claim the same links: the console says which plugin already owns a host.
+- A plugin that keeps failing is paused on its own, so one broken service never slows down the rest.
+
+**How it stays safe**
+- Plugins are WebAssembly. They run in a sandbox with a limit on memory and time.
+- A plugin can reach only the sites it lists, through a network client the server guards. It never sees ur users' accounts or tokens.
+- What a plugin returns is checked and cleaned before anyone sees it, and its media goes through ur instance like the rest.
+- Every plugin in both catalogs is open source with an attested build. That proves where the build comes from, not that the plugin is safe: community plugins are not reviewed.
+
+Read [Plugins](https://typetype-video.github.io/Docs-TypeType/self-hosting/plugins) before u turn them on.
+
+**For developers**
+- Start from [TypeType-Plugin-Template](https://github.com/TypeType-Video/TypeType-Plugin-Template). Its CI builds, attests and publishes ur plugin when u push a tag.
+- The `typetype-plugin` tool validates a plugin, runs its tests and serves it locally against a real TypeType.
+- The protocol, the error codes, publishing and commands for AI agents are in [Plugins for developers](https://typetype-video.github.io/Docs-TypeType/developers/plugins/).
+- To list ur plugin in the community catalog, open a pull request on [TypeType-Plugins](https://github.com/TypeType-Video/TypeType-Plugins).
+
+## TypeType for Kodi
+
+TypeType now has a Kodi add-on (#472):
+
+- Sign in with a code: Kodi shows a code and a link, u enter it on ur phone or computer.
+- Ur subscriptions, home, history, Watch later, favourites, playlists and search, on every service ur instance offers, plugin services included.
+- Videos resume where u stopped, and ur position is saved on the server, so the web, Android and TV apps pick up where Kodi left off.
+- YouTube plays with the same SABR playback as the web. Pick a maximum quality; at equal resolution the add-on prefers H.264, which small boxes decode in hardware.
+- When YouTube blocks a video, Kodi says why.
+
+It needs Kodi 21 or later and an instance that allows sign-in with a code. The add-on is in beta: [install it](https://github.com/TypeType-Video/TypeType-Kodi) through its repository and updates come by themselves.
+
+## Steadier YouTube playback
+
+On busy instances, YouTube videos could stop after a minute or two with "attestation required", and every resume from that point failed too (#471). I found why: YouTube answers the token service in two sizes, and only the shorter one is fully trusted.
+
+- The token now keeps the answer YouTube accepts, and keeps its YouTube identity until a new one has been checked to play.
+- When the server moves to a new VPN exit, it judges that exit on identities made through it, instead of the one it had before.
+- Viewers waiting on the same refused resume share one retry with a backoff instead of piling up, and they are let go as soon as YouTube accepts the session.
+- SABR plays with the same user agent as the token session, keeps playing when the session store is full, and keeps a waiting segment request where the viewer is.
+- A YouTube call that fails on a dropped connection is tried once more before the page shows an error.
+
+## When YouTube blocks a video
+
+When YouTube refuses a video for its own reasons (age limit, members only, private, removed, not in ur country, paid), TypeType no longer shows a generic error. It says why and links to the video on YouTube. The TV shows a code to scan, Android offers Watch on YouTube, and Kodi shows the reason. On an instance that can connect a Google account, age-restricted and members-only videos offer to connect one.
+
+## Quality
+
+- Auto quality follows ur connection. TypeType measures the speed on the media it has already loaded and picks the best quality ur connection can keep up with, instead of a fixed resolution.
+- New accounts start on Auto. If u already use TypeType, ur quality setting doesn't change.
+- Before ur settings load, the player starts on Auto instead of guessing.
+
+## Downloads
+
+- The download sheet is redone: an Auto choice, then one line per size with its full file size, so u know what u get before it starts. Tyme and Piko keep u company while it runs.
+- A failed download can be retried from its sheet, and the job panel shows only once a download starts.
+- Downloads fetch eight parts at once, cut parts on the real segment times, and recover from a refused session instead of stopping.
+- File names keep their Unicode characters, with an ASCII fallback for players that need one.
+- NicoNico and Bilibili audio-only download and play as HLS, natively where the browser can.
+
+## Ur account and ur privacy
+
+- Delete ur account from ur profile page. Everything goes: every profile under it, its history, playlists and settings. Admins can delete an account from the console too.
+- The privacy page is rebuilt. It walks through one visit and tells what is stored, what is sent and to whom, each fact with a link to the code that does it. It covers optional features and what an admin can see, reads without an account, and is in French, German and Simplified Chinese.
+- Admins can write a privacy notice for their instance; it shows at the top of the privacy page.
+- Guests no longer leave watch, progress or search history on the instance.
+- TypeType asks AI crawlers and scrapers to stay away.
+
+## On ur other screens
+
+- **TypeType TV 0.10.0**: French, Auto quality up to 4K, plugin services with their videos, the blocked-video messages with a code to scan, and a resume that can start over.
+- **TypeType for Android 1.15.0**: French, volume up to 300 percent, Auto quality, plugin services and a default service, trending from that service, and the blocked-video messages.
+
+Both need 1.22.0 on the instance for plugins and the blocked-video messages.
+
+## New
+
+- Seven videos per row on the home grid, on wide screens; smaller screens step down so thumbnails stay readable.
+- Hide upcoming YouTube streams in Subscriptions while lives stay (#467).
+- Change the hold speed by dragging up or down, like on Android.
+- A failed resume offers to start over from the beginning.
+- A failed search says why, instead of showing an empty page.
+- 1.22 brings its own "what's new" notice.
+
+## Fixes
+
+- SponsorBlock segments at the start of long videos are skipped again. They were read as lasting more than an hour, so they never skipped and their label never left.
+- Arrow keys seek while u rewind a Twitch live, and the player controls stay hidden when the chat moves under the cursor (#468).
+- The cursor hides with the idle Video.js controls.
+- Channel avatars and Short posters load through the instance proxy.
+- Channel pages stop at the same archive window as the Kotlin server.
+- YouTube streams show their size, taken from the SABR formats.
+- The "hide everything" music plays from the instance.
+- German says "Vertrauen" for the DeArrow confidence.
+
+## For self-hosters
+
+- Plugins are off by default; see above.
+- The server waits for the VPN tunnel instead of giving up after 90 seconds, and before it moves to a new exit.
+- googlevideo media in `/proxy` goes through the YouTube proxy.
+- Two Go servers starting on the same database no longer deadlock on its schema.
+
+## Thanks
+
+- @tellur1an reported the attestation stalls in #471 and found why a new VPN exit was judged wrong. Thank u!
+- shady0 asked for seven videos per row on Discord.
+- @Kirk1984 asked for a Kodi add-on (#472).
+- @Toastienergy reported the Twitch rewind and arrow-key issues (#468), and sponsors TypeType every month.
+
 # TypeType 1.21.0
 
 TypeType 1.21.0 makes the Go server the default for new installs, lets u control TypeType TV from ur phone, brings Twitch live notifications and saved Twitch VODs, and starts videos faster on the web. Web, server, token, downloader and Live are all 1.21.0.
