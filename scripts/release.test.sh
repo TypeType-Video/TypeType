@@ -9,6 +9,14 @@ export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 export TYPETYPE_RELEASE_REMOTE_BASE="$temporary/remotes"
 export TYPETYPE_RELEASE_DIR="$temporary/work"
 release="$repository/scripts/release.sh"
+components=(TypeType-Frontend TypeType-Server TypeType-Server-Go TypeType-Token TypeType-Downloader TypeType-Live)
+mkdir -p "$temporary/bin"
+cat > "$temporary/bin/gh" <<EOF
+#!/usr/bin/env bash
+printf '%s\\n' "\$*" >> "$temporary/gh.log"
+EOF
+chmod +x "$temporary/bin/gh"
+export TYPETYPE_RELEASE_GH="$temporary/bin/gh"
 
 for name in TypeType-Frontend TypeType-Server TypeType-Server-Go TypeType-Token TypeType-Downloader TypeType-Live TypeType; do
   git init --quiet --bare -b main "$temporary/remotes/$name.git"
@@ -42,6 +50,14 @@ remote_ref() {
   git --git-dir "$temporary/remotes/$1.git" rev-parse "$2"
 }
 
+merge_release() {
+  local seed="$temporary/seed/$1"
+  git -C "$seed" fetch --quiet "$temporary/remotes/$1.git" +main:refs/test/main "+release/$2:refs/test/release"
+  git -C "$seed" checkout --quiet -B main refs/test/main
+  git -C "$seed" merge --quiet --no-ff --no-edit refs/test/release
+  git -C "$seed" push --quiet "$temporary/remotes/$1.git" main
+}
+
 fails "$release" rc 1.16 web --yes
 fails "$release" rc 1.16.0 desktop --yes
 fails "$release" final 1.16.0 --yes
@@ -67,24 +83,41 @@ commit_on_dev TypeType-Server "server change after rc"
 status_output="$("$release" status 1.16.0)"
 grep -q '^web .*rc: v1.16.0-rc.1 v1.16.0-rc.2  release: none$' <<< "$status_output"
 "$release" final 1.16.0 --yes >/dev/null
+[[ "$(cat "$temporary/gh.log")" == "pr create --repo remotes/TypeType-Frontend --base main --head release/1.16.0 "* ]]
+[[ "$(remote_ref TypeType-Frontend release/1.16.0)" == "$(remote_ref TypeType-Frontend staging)" ]]
+fails remote_ref TypeType-Server release/1.16.0
+[[ " $(remote_tags TypeType-Frontend)" != *" v1.16.0 "* ]]
+fails "$release" tag 1.16.0 --yes
 
-for name in TypeType-Frontend TypeType-Server TypeType-Server-Go TypeType-Token TypeType-Downloader TypeType-Live; do
+merge_release TypeType-Frontend 1.16.0
+"$release" tag 1.16.0 --yes >/dev/null
+for name in "${components[@]}"; do
   [[ " $(remote_tags "$name")" == *" v1.16.0 "* ]]
-  [[ "$(remote_ref "$name" 'v1.16.0^{commit}')" == "$(remote_ref "$name" main)" ]]
-  [[ "$(remote_ref "$name" main)" == "$(remote_ref "$name" staging)" ]]
-  git --git-dir "$temporary/remotes/$name.git" merge-base --is-ancestor main dev
+  [[ "$(remote_ref "$name" 'v1.16.0^{commit}')" == "$(remote_ref "$name" staging)" ]]
+  git --git-dir "$temporary/remotes/$name.git" merge-base --is-ancestor v1.16.0 dev
+  fails remote_ref "$name" release/1.16.0
 done
-fails git --git-dir "$temporary/remotes/TypeType-Server.git" merge-base --is-ancestor dev main
 fails "$release" final 1.16.0 --yes
+fails "$release" tag 1.16.0 --yes
+
+commit_on_dev TypeType-Frontend "web change for 1.17.0"
+"$release" rc 1.17.0 web --yes >/dev/null
+: > "$temporary/gh.log"
+"$release" final 1.17.0 --yes >/dev/null
+[[ "$(cat "$temporary/gh.log")" == *"--repo remotes/TypeType-Frontend "* ]]
+[[ "$(wc -l < "$temporary/gh.log")" == 1 ]]
+merge_release TypeType-Frontend 1.17.0
+"$release" tag 1.17.0 --yes >/dev/null
+[[ " $(remote_tags TypeType-Server)" == *" v1.17.0 "* ]]
 
 seed="$temporary/seed/TypeType-Downloader"
 git -C "$seed" fetch --quiet "$temporary/remotes/TypeType-Downloader.git" main
 git -C "$seed" checkout --quiet -B main FETCH_HEAD
 git -C "$seed" commit --quiet --allow-empty -m "fix pushed straight to main"
 git -C "$seed" push --quiet "$temporary/remotes/TypeType-Downloader.git" main
-"$release" rc 1.17.0 all --yes >/dev/null
-fails "$release" final 1.17.0 --yes
-[[ " $(remote_tags TypeType-Frontend)" != *" v1.17.0 "* ]]
+"$release" rc 1.18.0 all --yes >/dev/null
+fails "$release" final 1.18.0 --yes
+[[ " $(remote_tags TypeType-Frontend)" != *" v1.18.0 "* ]]
 
 commit_on_dev TypeType-Token "token change"
 seed="$temporary/seed/TypeType-Token"
@@ -92,6 +125,6 @@ git -C "$seed" fetch --quiet "$temporary/remotes/TypeType-Token.git" staging
 git -C "$seed" checkout --quiet -B staging FETCH_HEAD
 git -C "$seed" commit --quiet --allow-empty -m "hotfix only on staging"
 git -C "$seed" push --quiet "$temporary/remotes/TypeType-Token.git" staging
-fails "$release" rc 1.17.0 token --yes
+fails "$release" rc 1.18.0 token --yes
 
 echo "release tests passed"
