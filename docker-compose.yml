@@ -142,6 +142,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:-typetype}
       YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN: ${YOUTUBE_REMOTE_LOGIN_INTERNAL_TOKEN:-}
       YOUTUBE_SESSION_ENCRYPTION_KEY: ${YOUTUBE_SESSION_ENCRYPTION_KEY:-}
+      PLUGIN_SECRET_ENCRYPTION_KEY: ${PLUGIN_SECRET_ENCRYPTION_KEY:-}
     command: ["/bin/sh", "/usr/local/bin/initialize-stack.sh"]
     volumes:
       - typetype_secrets:/run/typetype-secrets

@@ -7,3 +7,5 @@ services:
     user: "100:101"
     healthcheck:
       test: ["CMD", "/ko-app/typetype-server", "health"]
+    environment:
+      PLUGIN_SECRET_ENCRYPTION_KEY_FILE: /run/typetype-secrets/plugin_secret_encryption_key

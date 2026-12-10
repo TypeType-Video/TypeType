@@ -29,6 +29,11 @@ ensure_secret \
   "${YOUTUBE_SESSION_ENCRYPTION_KEY:-}" \
   SET_ME_YOUTUBE_SESSION_ENCRYPTION_KEY \
   SET_ME_SHARED_SECRET
+ensure_secret \
+  /run/typetype-secrets/plugin_secret_encryption_key \
+  "${PLUGIN_SECRET_ENCRYPTION_KEY:-}" \
+  SET_ME_PLUGIN_SECRET_ENCRYPTION_KEY \
+  SET_ME_SHARED_SECRET
 
 config=/etc/garage/garage.toml
 if [ ! -s "$config" ]; then
