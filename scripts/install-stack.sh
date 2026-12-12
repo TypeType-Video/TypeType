@@ -63,7 +63,7 @@ Options:
   --dir <path>          Install directory (default: ~/typetype-stack)
   --beta                Install the beta Compose stack only (default ref: dev)
   --yes                 Start Docker automatically without prompts
-  --recommender         Add the optional recommender (experimental)
+  --recommender         Add the optional recommender
   --twitch              Add the optional Twitch support (TypeType-Live)
   --server <go|kotlin>  Server to run: go (beta, default for new installs) or kotlin; kept on updates
   --download-only       Download/update files only, do not start Docker
@@ -510,9 +510,9 @@ choose_recommender() {
   if [[ ${AUTO_APPROVE} -eq 1 ]]; then
     return 0
   fi
-  echo "[install] Optional: the recommender (experimental) lets each user pick the algorithm of their home page."
+  echo "[install] Optional: the recommender lets each user pick the algorithm of their home page."
   echo "[install] It needs about 2 GB of memory and 1 GB of disk, and downloads a language model on first start."
-  if confirm_tty "Add the experimental recommender?"; then
+  if confirm_tty "Add the recommender?"; then
     RECOMMENDER_STACK=1
   fi
 }
@@ -834,7 +834,7 @@ if [[ ${RECOMMENDER_STACK} -eq 1 ]]; then
   RECOMMENDER_COMPOSE_FILE="${INSTALL_DIR}/docker-compose.recommender.yml"
   COMPOSE_ARGS+=(-f "${RECOMMENDER_COMPOSE_FILE}")
   WAIT_TIMEOUT=900
-  echo "[install] Recommender (experimental) added to the stack."
+  echo "[install] Recommender added to the stack."
 fi
 choose_twitch
 if [[ ${TWITCH_STACK} -eq 1 ]]; then

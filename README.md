@@ -128,7 +128,7 @@ artifacts.
 - [Manual Docker Compose setup](https://typetype-video.github.io/Docs-TypeType/self-hosting/docker-compose#manual-setup)
 - [Configuration](https://typetype-video.github.io/Docs-TypeType/self-hosting/configuration)
 
-### Optional: recommender (experimental)
+### Optional: recommender
 
 The recommender is a separate service that can build the home page with one of
 several algorithms each user picks and tunes. It is optional: a stack without it
