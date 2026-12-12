@@ -133,7 +133,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:17.11
+    image: postgres:17.12
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-typetype}
       POSTGRES_USER: ${POSTGRES_USER:-typetype}
@@ -148,7 +148,7 @@ services:
 
   typetype-init:
     profiles: ["init"]
-    image: postgres:17.11
+    image: postgres:17.12
     depends_on:
       postgres:
         condition: service_healthy
@@ -168,7 +168,7 @@ services:
     restart: "no"
 
   dragonfly:
-    image: docker.dragonflydb.io/dragonflydb/dragonfly:v2.0.2
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:v2.2.0
     command:
       - dragonfly
       - --logtostderr
@@ -183,7 +183,7 @@ services:
     restart: unless-stopped
 
   garage:
-    image: dxflrs/garage:v2.5.0
+    image: dxflrs/garage:v2.6.0
     ports:
       - "${HOST_BIND_GARAGE_S3_BETA:-127.0.0.1}:${HOST_PORT_GARAGE_S3_BETA:-3900}:3900"
     environment:
