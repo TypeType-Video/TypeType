@@ -18,7 +18,7 @@ services:
       RECOMMENDER_SOURCE_PARALLELISM: ${RECOMMENDER_SOURCE_PARALLELISM:-}
 
   typetype-recommender:
-    image: ${TYPETYPE_RECOMMENDER_IMAGE:-ghcr.io/typetype-video/typetype-signals:latest}
+    image: ${TYPETYPE_RECOMMENDER_IMAGE:-ghcr.io/typetype-video/typetype-signals:${TYPETYPE_VERSION:-latest}}
     environment:
       RECOMMENDER_PORT: "${TYPETYPE_RECOMMENDER_PORT:-8190}"
       RECOMMENDER_INTERNAL_TOKEN_FILE: /run/typetype-secrets/recommender_internal_token
