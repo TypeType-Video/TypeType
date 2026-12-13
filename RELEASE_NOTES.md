@@ -1,3 +1,87 @@
+# TypeType 1.23.0
+
+TypeType 1.23.0 is the first release with a single server, the Go one. Lives go up to 2160p, ur video waits by itself when YouTube blocks the server, u can like, dislike and hide videos, translate YouTube comments, and add SponsorBlock segments without leaving the page. Web, server, token, downloader, Live and Signals are all 1.23.0.
+
+## Why is this update so big?
+
+Yes, the web image got a lot bigger. No, it's not a mistake. There is a new button, trust the process.
+
+Flashing lights behind it: don't click if u have photosensitive epilepsy.
+
+## The Kotlin server is archived
+
+TypeType now has one server, written in Go. It takes the name [TypeType-Server](https://github.com/TypeType-Video/TypeType-Server), and the old one is now [TypeType-Server-Kotlin](https://github.com/TypeType-Video/TypeType-Server-Kotlin), archived.
+
+- **Already on the Go server?** Nothing to do, the image names stay the same.
+- **Still on the Kotlin server?** 1.22.0 was its last version. It gets no more updates, security fixes included. Follow [Migrate to the Go server](https://typetype-video.github.io/Docs-TypeType/self-hosting/migrate-to-go): it keeps ur database, accounts and settings.
+
+## When YouTube blocks the server
+
+YouTube sometimes refuses the address an instance uses. Until now, u got an error that blamed the video or ur country.
+
+- The player says that YouTube is blocking the server. If the server can switch to another connection, ur video waits on its thumbnail and starts by itself.
+- If it happens while u watch, playback continues from the same moment.
+- The server remembers the last connection YouTube accepted and tries it first.
+
+Switching needs a gluetun VPN and two settings, see [When YouTube refuses your address](https://typetype-video.github.io/Docs-TypeType/self-hosting/configuration#youtube-exits). Without them, the player says what is wrong and lets u try again.
+
+## Lives
+
+- YouTube lives play in 1440p and 2160p when YouTube offers them (#482). On a connection too slow for that, the live keeps the automatic quality up to 1080p.
+- Rewind a YouTube live in the Video.js player.
+- A live that just ended plays while YouTube is still processing its recording.
+- Recordings of past lives have their own badge, so u can tell them from a live.
+- A Twitch channel u follow that goes live can send a push notification to ur registered devices.
+
+## Ur home page and ur subscriptions
+
+- Like or dislike a video. Ur favorites become ur liked videos. Both stay on ur instance, nothing is sent to YouTube. The home page shows more of what u like and drops what u dislike.
+- Remove a video from Continue watching, or hide it from ur subscriptions, from its menu (#480). U can undo it right away, and ur history doesn't change.
+- Keep a subscription group out of All subscriptions (#479). Its channels show up only when u open the group.
+- The recommender is no longer experimental. It learns from what u dislike, and in the single grid it names the videos u already watched.
+
+## SponsorBlock and comments
+
+- Add a segment, or say if the ones from others are right, with the SponsorBlock button under the video (#487). It goes straight from ur browser to SponsorBlock, which sees ur IP address: TypeType tells u before the first time. U can bring the private ID u already use.
+- Translate a YouTube comment or a reply into the language of ur interface, and go back to the original (#409).
+
+## Plugins linked to ur account
+
+A plugin can now act for each person who turns it on, for example to show what they watch on another site.
+
+- Installing one turns it on for nobody. Each user turns it on in Settings > Plugins, after a warning that lists what it hears and the sites it can reach.
+- Turning it off, or deleting the account, deletes everything the user gave it. Secrets are stored encrypted.
+- For developers: the `typetype-plugin` tool can test these plugins too. See [Plugins for developers](https://typetype-video.github.io/Docs-TypeType/developers/plugins/).
+
+## Fixes
+
+- In Chrome 159, resuming or seeking in a 60 fps H.264 video works again.
+- Auto quality no longer stays low on a server too fast to measure.
+- Public playlists load all their videos, not only the first 100.
+- Sorting and searching the videos of a YouTube channel work again.
+- In strict Focus, every video a channel page lists can be played (#431).
+- The wheel no longer sends a Video.js submenu all the way to the end (#483).
+- The next Short loads ahead with the right account.
+- Seeking in a live no longer loops between two segments.
+- Suspending an account now signs it out and refuses its sign-in, with a message that says so.
+
+## For self-hosters
+
+- Docker Compose moves to PostgreSQL 17.12, Dragonfly 2.2.0 and Garage 2.6.0.
+- `PLUGIN_SECRET_ENCRYPTION_KEY` encrypts what users give to plugins. The stack scripts create it. If u run the server another way, set it by hand and keep it.
+- `YOUTUBE_COMMENTS_FALLBACK_PROXY_URL` gives comments a second way out when YouTube refuses only them.
+- The recommender now has the same version as the other components.
+- The server is built with Go 1.27.5 for its security fixes.
+- The privacy page covers everything new in this release.
+
+## Thanks
+
+- @claygorman fixed the preloading of Shorts ([Frontend #145](https://github.com/TypeType-Video/TypeType-Frontend/pull/145)).
+- @therealresonix (#482), @Lucyfire (#483) and @Aquarius-Situla (#409, #431) reported or asked for what is above.
+- @choerrycola (#479) and @AzuraLemonade (#480) asked for the new ways to hide videos.
+- shady0 reported the ended live that didn't play, on Discord.
+- @Toastienergy asked for SponsorBlock segments and votes (#487), and sponsors TypeType every month.
+
 # TypeType 1.22.0
 
 TypeType 1.22.0 is the biggest release since the Go server. TypeType now runs plugins, so ur instance can add services beyond YouTube, Bilibili, NicoNico and Twitch, starting with PeerTube. TypeType comes to Kodi, YouTube playback stops falling over after a minute or two, Auto quality follows ur connection, downloads are redone, and u can delete ur account. Web, servers, token, downloader and Live are all 1.22.0.
