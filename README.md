@@ -274,8 +274,8 @@ Each component has its own repository, tests, release cycle, and license. Pull r
 | [TypeType](https://github.com/TypeType-Video/TypeType) | Stack, installer, releases, coordination, and issues | MIT |
 | [TypeType-Android](https://github.com/TypeType-Video/TypeType-Android) | Native Android client | GPL-3.0 |
 | [TypeType-Frontend](https://github.com/TypeType-Video/TypeType-Frontend) | React web client | MIT |
-| [TypeType-Server](https://github.com/TypeType-Video/TypeType-Server) | Kotlin API, extraction, and user data | GPL-3.0 |
-| [TypeType-Server-Go](https://github.com/TypeType-Video/TypeType-Server-Go) | Go API, extraction, and user data (default server, beta) | AGPL-3.0 |
+| [TypeType-Server](https://github.com/TypeType-Video/TypeType-Server) | Go API, extraction, and user data | AGPL-3.0 |
+| [TypeType-Server-Kotlin](https://github.com/TypeType-Video/TypeType-Server-Kotlin) | Old Kotlin server, archived | GPL-3.0 |
 | [TypeType-Player](https://github.com/TypeType-Video/TypeType-Player) | Browser MSE and SABR playback package | MIT |
 | [TypeType-Token](https://github.com/TypeType-Video/TypeType-Token) | YouTube token, decoder, and session service | MIT |
 | [TypeType-Downloader](https://github.com/TypeType-Video/TypeType-Downloader) | Download jobs, muxing, and artifacts | GPL-3.0-or-later |

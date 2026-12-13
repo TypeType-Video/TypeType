@@ -2,7 +2,7 @@
 set -euo pipefail
 shopt -s inherit_errexit
 
-COMPONENTS=(web server server-go token downloader live)
+COMPONENTS=(web server token downloader live)
 REMOTE_BASE="${TYPETYPE_RELEASE_REMOTE_BASE:-https://github.com/TypeType-Video}"
 OWNER="${REMOTE_BASE##*/}"
 GH="${TYPETYPE_RELEASE_GH:-gh}"
@@ -19,7 +19,7 @@ Usage:
   scripts/release.sh final <version> [--yes]
   scripts/release.sh tag <version> [--yes]
 
-Components: web, server, server-go, token, downloader, live, or all.
+Components: web, server, token, downloader, live, or all.
 
   status  Show dev, staging and main of every component, and the tags of <version>.
   rc      Move staging to dev and tag the next v<version>-rc.N. The CI publishes
@@ -39,7 +39,6 @@ repository_of() {
   case "$1" in
     web) echo TypeType-Frontend ;;
     server) echo TypeType-Server ;;
-    server-go) echo TypeType-Server-Go ;;
     token) echo TypeType-Token ;;
     downloader) echo TypeType-Downloader ;;
     live) echo TypeType-Live ;;
