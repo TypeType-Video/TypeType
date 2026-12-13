@@ -200,7 +200,7 @@ TypeType 1.20.0 brings a server rewritten in Go, experimental for now and the fu
 
 ## A new server, in Go (experimental)
 
-TypeType Server now also exists in Go: [TypeType-Server-Go](https://github.com/TypeType-Video/TypeType-Server-Go). It answers the same API with the same database, settings and secrets, so the web, Android and TV apps work with it unchanged.
+TypeType Server now also exists in Go: [TypeType-Server-Go](https://github.com/TypeType-Video/TypeType-Server). It answers the same API with the same database, settings and secrets, so the web, Android and TV apps work with it unchanged.
 
 - Videos start in about 0.6 to 0.9 s, and a seek far ahead plays again in about a second.
 - One hour of 1080p playback used 0.55 % of one core and about 245 MB of memory.
@@ -329,7 +329,7 @@ Thx @Aquarius-Situla, who built all of it.
 
 ## Thx
 
-- @Aquarius-Situla for Focus strict study, the egress reset, the danmaku caching and the provider logs ([Frontend #137](https://github.com/TypeType-Video/TypeType-Frontend/pull/137), [Server #124](https://github.com/TypeType-Video/TypeType-Server/pull/124), [#125](https://github.com/TypeType-Video/TypeType-Server/pull/125), [#126](https://github.com/TypeType-Video/TypeType-Server/pull/126), [#127](https://github.com/TypeType-Video/TypeType-Server/pull/127), [#128](https://github.com/TypeType-Video/TypeType-Server/pull/128), [#129](https://github.com/TypeType-Video/TypeType-Server/pull/129)).
+- @Aquarius-Situla for Focus strict study, the egress reset, the danmaku caching and the provider logs ([Frontend #137](https://github.com/TypeType-Video/TypeType-Frontend/pull/137), [Server #124](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/124), [#125](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/125), [#126](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/126), [#127](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/127), [#128](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/128), [#129](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/129)).
 - @Toastienergy for the Twitch rewind idea.
 
 If u want to support TypeType, please share it with others! If u want to support it financially, u can do so through [GitHub Sponsors](https://github.com/sponsors/Priveetee)!
@@ -392,7 +392,7 @@ A new player built on Video.js, with a skin for YouTube, BiliBili and NicoNico a
 
 ## Thx
 
-- @Aquarius-Situla for the playback and Bilibili playlist fixes ([#94](https://github.com/TypeType-Video/TypeType-Frontend/pull/94), [#95](https://github.com/TypeType-Video/TypeType-Frontend/pull/95), [#96](https://github.com/TypeType-Video/TypeType-Frontend/pull/96), [#97](https://github.com/TypeType-Video/TypeType-Frontend/pull/97), [#99](https://github.com/TypeType-Video/TypeType-Frontend/pull/99), [#110](https://github.com/TypeType-Video/TypeType-Server/pull/110)).
+- @Aquarius-Situla for the playback and Bilibili playlist fixes ([#94](https://github.com/TypeType-Video/TypeType-Frontend/pull/94), [#95](https://github.com/TypeType-Video/TypeType-Frontend/pull/95), [#96](https://github.com/TypeType-Video/TypeType-Frontend/pull/96), [#97](https://github.com/TypeType-Video/TypeType-Frontend/pull/97), [#99](https://github.com/TypeType-Video/TypeType-Frontend/pull/99), [#110](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/110)).
 
 Thx [@Toastienergy](https://github.com/Toastienergy) for testing TypeType so much, and for all the Twitch feedback: polls, low latency, replays and most fixes of this release come from it!
 
@@ -596,7 +596,7 @@ TypeType 1.13.0 brings QR code sign-in for TypeType TV, a BiliBili buffer settin
 
 ## New
 
-- Sign in to TypeType TV by scanning a QR code and confirming on a signed-in phone, with [TypeType TV 0.3.0](https://github.com/TypeType-Video/TypeType-TV/releases/tag/v0.3.0) or later. Admins can turn it off in the admin settings. [Server changes](https://github.com/TypeType-Video/TypeType-Server/compare/d265ca0aa5113ea722e48333d955ba7d2574964b...f3eaacb0566165b395256dbb4bed158a86aaab8f) [Frontend changes](https://github.com/TypeType-Video/TypeType-Frontend/compare/31440fde04fc81aeabe3249ec8e085bfb0df59a9...c516e1618671065790d5187451185a71d66302d9)
+- Sign in to TypeType TV by scanning a QR code and confirming on a signed-in phone, with [TypeType TV 0.3.0](https://github.com/TypeType-Video/TypeType-TV/releases/tag/v0.3.0) or later. Admins can turn it off in the admin settings. [Server changes](https://github.com/TypeType-Video/TypeType-Server-Kotlin/compare/d265ca0aa5113ea722e48333d955ba7d2574964b...f3eaacb0566165b395256dbb4bed158a86aaab8f) [Frontend changes](https://github.com/TypeType-Video/TypeType-Frontend/compare/31440fde04fc81aeabe3249ec8e085bfb0df59a9...c516e1618671065790d5187451185a71d66302d9)
 - Choose how far ahead BiliBili videos load in Settings > Playback: Saver (8 s), Normal (15 s, the default) or Large (30 s). The buffer grows with the playback speed, up to 120 s. This addresses [#347](https://github.com/TypeType-Video/TypeType/issues/347).
 - Open a NicoNico video by typing its ID, like `sm22314266`, in search.
 
@@ -638,7 +638,7 @@ TypeType 1.12.0 brings BiliBili verified badges, a player color setting and subt
 
 ## Playback
 
-- Resume a BiliBili media segment from the missing bytes when the CDN cuts it mid-transfer, and switch to another official BiliBili mirror when a range fails or is too slow, instead of answering 500. This addresses [#347](https://github.com/TypeType-Video/TypeType/issues/347). [Server changes](https://github.com/TypeType-Video/TypeType-Server/compare/326e05f956d857839fc87a310ce3ba913d28a779...b75c7cc573f9e756a0a160404860be82818c6943)
+- Resume a BiliBili media segment from the missing bytes when the CDN cuts it mid-transfer, and switch to another official BiliBili mirror when a range fails or is too slow, instead of answering 500. This addresses [#347](https://github.com/TypeType-Video/TypeType/issues/347). [Server changes](https://github.com/TypeType-Video/TypeType-Server-Kotlin/compare/326e05f956d857839fc87a310ce3ba913d28a779...b75c7cc573f9e756a0a160404860be82818c6943)
 - Reload an expired BiliBili stream instead of freezing when seeking or rewinding after a long watch, and use smaller seek buffers. This fixes [#358](https://github.com/TypeType-Video/TypeType/issues/358).
 - Keep the BiliBili player when returning from the mini-player instead of reloading it. This fixes [#350](https://github.com/TypeType-Video/TypeType/issues/350).
 - Replay a YouTube video from the start after it ends instead of getting stuck. This fixes [#357](https://github.com/TypeType-Video/TypeType/issues/357). [Player changes](https://github.com/TypeType-Video/TypeType-Player/compare/2381ffe51041ec8d4fc7d5ec0f00f6d95f3c874e...9888aad46e336b0130f7caf28ef588a44aeb3dab)
@@ -672,7 +672,7 @@ TypeType 1.11.1 is a reliability and performance release. NicoNico playback work
 ## Playback
 
 - Fix NicoNico playback after NicoNico changed its watch data format. [Extractor changes](https://github.com/TypeType-Video/PipePipeExtractor/compare/705e2649f96e69d7525dac4fa625c60498639f81...631988d64ba4ebddab8a182d2a58cbe1ace7efea)
-- Start YouTube videos faster: a warm start now reaches the first frame in about 0.2 s instead of 0.9 s, and a cold start in about 2 s instead of 3.4 s. [Server changes](https://github.com/TypeType-Video/TypeType-Server/compare/e36c464255994c8adcf0ed9d950e533266923c4e...10d72e779ad7b276fc185bb17a1b9316557547ed)
+- Start YouTube videos faster: a warm start now reaches the first frame in about 0.2 s instead of 0.9 s, and a cold start in about 2 s instead of 3.4 s. [Server changes](https://github.com/TypeType-Video/TypeType-Server-Kotlin/compare/e36c464255994c8adcf0ed9d950e533266923c4e...10d72e779ad7b276fc185bb17a1b9316557547ed)
 - Prefer warm BiliBili mirror CDNs, which cuts the slowest cold starts from about 9 s to under 4 s.
 - Retry a failed media request without clearing the buffer or restarting the video from the beginning. This addresses [#347](https://github.com/TypeType-Video/TypeType/issues/347). [Player changes](https://github.com/TypeType-Video/TypeType-Player/compare/f03a8bcc5fdb040a82e1b50e319d95e628b17f4c...2381ffe51041ec8d4fc7d5ec0f00f6d95f3c874e)
 - Keep the requested position when seeking while a video is still loading. This addresses [#321](https://github.com/TypeType-Video/TypeType/issues/321).
@@ -725,7 +725,7 @@ TypeType 1.11.0 adds YouTube account linking for TV-backed playback, expands Bil
 
 ## YouTube Accounts and Playback
 
-- Connect YouTube with a TV device-code flow or import an existing session cookie. Sessions are encrypted at rest and refreshed automatically. [Frontend device login](https://github.com/TypeType-Video/TypeType-Frontend/commit/adce8871), [Server changes](https://github.com/TypeType-Video/TypeType-Server/compare/36e1e7d174df9161900c56e118e3543375e60c45...65c25cda709206e6ad06c639484513781c768360), [Token changes](https://github.com/TypeType-Video/TypeType-Token/compare/a5024bb55831d459b644d2733bf8b4296af1ef98...ad3064246552d8c92a7fdd036dd516cdffe90627)
+- Connect YouTube with a TV device-code flow or import an existing session cookie. Sessions are encrypted at rest and refreshed automatically. [Frontend device login](https://github.com/TypeType-Video/TypeType-Frontend/commit/adce8871), [Server changes](https://github.com/TypeType-Video/TypeType-Server-Kotlin/compare/36e1e7d174df9161900c56e118e3543375e60c45...65c25cda709206e6ad06c639484513781c768360), [Token changes](https://github.com/TypeType-Video/TypeType-Token/compare/a5024bb55831d459b644d2733bf8b4296af1ef98...ad3064246552d8c92a7fdd036dd516cdffe90627)
 - Use the matching TV player identity and integrity token for authenticated SABR playback, including age-restricted videos.
 - Keep the YouTube title and channel name on authenticated video pages and in watch history instead of the generic provider label.
 - Recover protected SABR initialization requests and ignore stale playback-position updates after a seek.
@@ -776,7 +776,7 @@ Thx to everyone who reported, tested, translated or sent code. A big part of thi
 ## Self-Hosted Recommender (experimental)
 
 - Add an experimental, optional recommendation service to the stack. It is off by default, offered by the installer, and a stack without it behaves exactly as before. [#306](https://github.com/TypeType-Video/TypeType/pull/306)
-- Build the home feed on the instance from its own data, with an Algorithm page to choose and tune how the feed is built. [Frontend #55](https://github.com/TypeType-Video/TypeType-Frontend/pull/55), [Server #95](https://github.com/TypeType-Video/TypeType-Server/pull/95)
+- Build the home feed on the instance from its own data, with an Algorithm page to choose and tune how the feed is built. [Frontend #55](https://github.com/TypeType-Video/TypeType-Frontend/pull/55), [Server #95](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/95)
 - Keep it opt-in per profile, store its settings, opinions and choices per profile, and carry them in exports and backups. A refusal stays isolated to the profile that made it.
 - Document the service, its install and the algorithm tuning. [Self-hosting guide](https://typetype-video.github.io/Docs-TypeType/self-hosting/recommender), [Algorithm guide](https://typetype-video.github.io/Docs-TypeType/guide/algorithm)
 - Treat it as experimental: the algorithms, and the home feed they build, will keep changing. You turn it on per profile, and you can turn it off to go back to the standard home page at any time.
@@ -791,11 +791,11 @@ Thx to everyone who reported, tested, translated or sent code. A big part of thi
 
 - Keep the player mounted and the position intact when toggling cinema mode. [#295](https://github.com/TypeType-Video/TypeType/issues/295)
 - Recover SABR playback instead of resetting it: keep the media mounted during a recovery, wait for the network to come back, and confirm autoplay once the stream resumes.
-- Keep YouTube extraction answering under load, pace the videos opened at the provider, and renew the provider session after repeated refusals. [Server #92](https://github.com/TypeType-Video/TypeType-Server/pull/92)
+- Keep YouTube extraction answering under load, pace the videos opened at the provider, and renew the provider session after repeated refusals. [Server #92](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/92)
 - Support BiliBili multi-part videos and collections, with episode thumbnails and section tabs in the collection panel. [#294](https://github.com/TypeType-Video/TypeType/issues/294), [Frontend #39](https://github.com/TypeType-Video/TypeType-Frontend/pull/39)
 - Support the BiliBili session cookie to unlock 1080p and 4K streams, and fix a channel page returning HTTP 422. [#287](https://github.com/TypeType-Video/TypeType/issues/287), [#286](https://github.com/TypeType-Video/TypeType/issues/286)
 - Generate multi-quality DASH manifests so BiliBili plays at full resolution. [Frontend #36](https://github.com/TypeType-Video/TypeType-Frontend/pull/36)
-- Normalize the BiliBili session timestamp and recommend the top matching creator in search. [Frontend #46](https://github.com/TypeType-Video/TypeType-Frontend/pull/46), [Frontend #37](https://github.com/TypeType-Video/TypeType-Frontend/pull/37), [Server #90](https://github.com/TypeType-Video/TypeType-Server/pull/90)
+- Normalize the BiliBili session timestamp and recommend the top matching creator in search. [Frontend #46](https://github.com/TypeType-Video/TypeType-Frontend/pull/46), [Frontend #37](https://github.com/TypeType-Video/TypeType-Frontend/pull/37), [Server #90](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/90)
 - Improve danmaku: synchronize playback, smooth the animation, support BiliBili bullet comments, move the overlay beneath the control bar, and add a desktop `D` key to toggle them. [Frontend #48](https://github.com/TypeType-Video/TypeType-Frontend/pull/48)
 
 ## Watch Page and Playlists
@@ -817,12 +817,12 @@ Thx to everyone who reported, tested, translated or sent code. A big part of thi
 ## Accounts and Imports
 
 - Allow TOTP and password 2FA fallback when the platform authenticator is not supported during remote login. [Token #21](https://github.com/TypeType-Video/TypeType-Token/pull/21)
-- Import a YouTube Takeout faithfully in any language: keep the likes apart from the dislikes, keep the current subscriptions with their dates, accept a handle in the channel URL, and leave the ads out of the imported history. [Server #93](https://github.com/TypeType-Video/TypeType-Server/pull/93)
+- Import a YouTube Takeout faithfully in any language: keep the likes apart from the dislikes, keep the current subscriptions with their dates, accept a handle in the channel URL, and leave the ads out of the imported history. [Server #93](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/93)
 
 ## Self-Hosting and Dependencies
 
 - Offer the optional recommender in the installer, and give the cache a memory limit so it forgets its oldest entries instead of growing. [#305](https://github.com/TypeType-Video/TypeType/pull/305)
-- Keep proxied thumbnails in the shared cache. [Server #94](https://github.com/TypeType-Video/TypeType-Server/pull/94)
+- Keep proxied thumbnails in the shared cache. [Server #94](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/94)
 - Refresh the container base images, the Go and Kotlin dependencies, and the Ktor and Jackson versions, and update the bundled extractor.
 - Move the build and validation pipelines to Woodpecker across the repositories.
 
@@ -844,7 +844,7 @@ Thx to everyone who reported, tested, translated or sent code. A big part of thi
 
 ## Thx
 
-A huge thx to @Aquarius-Situla for all the frontend work on this release, from the playback fixes and danmaku rework to BiliBili collections, the system theme, web fullscreen and Simplified Chinese. Thx as well for the BiliBili creator-search improvement in [Server #90](https://github.com/TypeType-Video/TypeType-Server/pull/90), the remote-login changes in [Server #89](https://github.com/TypeType-Video/TypeType-Server/pull/89) and [Token #21](https://github.com/TypeType-Video/TypeType-Token/pull/21), and for reporting the cinema-mode player reset in [#295](https://github.com/TypeType-Video/TypeType/issues/295). The frontend work spans [Frontend #36](https://github.com/TypeType-Video/TypeType-Frontend/pull/36) to [Frontend #48](https://github.com/TypeType-Video/TypeType-Frontend/pull/48).
+A huge thx to @Aquarius-Situla for all the frontend work on this release, from the playback fixes and danmaku rework to BiliBili collections, the system theme, web fullscreen and Simplified Chinese. Thx as well for the BiliBili creator-search improvement in [Server #90](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/90), the remote-login changes in [Server #89](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/89) and [Token #21](https://github.com/TypeType-Video/TypeType-Token/pull/21), and for reporting the cinema-mode player reset in [#295](https://github.com/TypeType-Video/TypeType/issues/295). The frontend work spans [Frontend #36](https://github.com/TypeType-Video/TypeType-Frontend/pull/36) to [Frontend #48](https://github.com/TypeType-Video/TypeType-Frontend/pull/48).
 
 Thx to @Toastienergy for reviewing the release, testing the beta and sharing feedback on the recommender setup. Thx as well for suggesting random recommendations in [#270](https://github.com/TypeType-Video/TypeType/issues/270) and contributing the German translation.
 
@@ -877,14 +877,14 @@ We've added a public [AI Transparency document](https://github.com/TypeType-Vide
 - Make YouTube web playback SABR-only, while keeping BiliBili and NicoNico playback unchanged. [#168](https://github.com/TypeType-Video/TypeType/issues/168)
 - Requeue recoverable live requests in the active playback session instead of leaving playback stuck.
 - Improve quality selection and stop showing the unavailable-audio warning on single-language streams. [Frontend #34](https://github.com/TypeType-Video/TypeType-Frontend/pull/34), [Frontend #33](https://github.com/TypeType-Video/TypeType-Frontend/pull/33)
-- Decode extractor responses using their declared charset. [Server #87](https://github.com/TypeType-Video/TypeType-Server/pull/87)
+- Decode extractor responses using their declared charset. [Server #87](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/87)
 - Fix YouTube comments displaying raw HTML. [#266](https://github.com/TypeType-Video/TypeType/issues/266)
 
 Live playback passed three 30-minute beta runs with no session loss; 16 recoverable requests were requeued in place.
 
 ## Subscriptions and Watch Experience
 
-- Add desktop management for subscription groups and paginate group members. [Frontend #32](https://github.com/TypeType-Video/TypeType-Frontend/pull/32), [Server #86](https://github.com/TypeType-Video/TypeType-Server/pull/86)
+- Add desktop management for subscription groups and paginate group members. [Frontend #32](https://github.com/TypeType-Video/TypeType-Frontend/pull/32), [Server #86](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/86)
 - Show a skeleton while channel avatars load and retry failed image requests without requiring a page refresh.
 - Remove the duplicate NicoNico entry from the service picker.
 - Fix Shorts not appearing on the initial home screen. [#275](https://github.com/TypeType-Video/TypeType/issues/275)
@@ -909,8 +909,8 @@ Live playback passed three 30-minute beta runs with no session loss; 16 recovera
 More than two weeks of work went into this release, and many improvements began with someone taking the time to report a problem, send a PR, test a fix, or help with translations. We truly appreciate the time and care you put into TypeType.
 
 - @Aquarius-Situla for the playback fixes in [Frontend #33](https://github.com/TypeType-Video/TypeType-Frontend/pull/33) and [#34](https://github.com/TypeType-Video/TypeType-Frontend/pull/34), and the BiliBili session configuration in [#291](https://github.com/TypeType-Video/TypeType/pull/291).
-- @kapdon for desktop subscription-group management in [Frontend #32](https://github.com/TypeType-Video/TypeType-Frontend/pull/32) and pagination in [Server #86](https://github.com/TypeType-Video/TypeType-Server/pull/86).
-- @tam1m for the charset fix in [Server #87](https://github.com/TypeType-Video/TypeType-Server/pull/87).
+- @kapdon for desktop subscription-group management in [Frontend #32](https://github.com/TypeType-Video/TypeType-Frontend/pull/32) and pagination in [Server #86](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/86).
+- @tam1m for the charset fix in [Server #87](https://github.com/TypeType-Video/TypeType-Server-Kotlin/pull/87).
 - @drJeckyll for reporting the YouTube comments issue in [#266](https://github.com/TypeType-Video/TypeType/issues/266).
 - @hsjlyj for the detailed reports in [#271](https://github.com/TypeType-Video/TypeType/issues/271), [#272](https://github.com/TypeType-Video/TypeType/issues/272), [#273](https://github.com/TypeType-Video/TypeType/issues/273), and [#274](https://github.com/TypeType-Video/TypeType/issues/274).
 - @therealresonix for reporting the login issue in [#267](https://github.com/TypeType-Video/TypeType/issues/267).
