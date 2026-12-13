@@ -17,6 +17,7 @@ progress, and settings stay on the instance you control.
 
 <p align="center">
   <a href="https://typetype.video/fdroid/"><img src="https://raw.githubusercontent.com/TypeType-Video/TypeType-Android/main/assets/badges/fdroid.svg" alt="Install TypeType with F-Droid" width="30%"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/TypeType-Video/TypeType-Android"><img src="https://raw.githubusercontent.com/TypeType-Video/TypeType-Android/main/assets/badges/obtainium.svg" alt="Add TypeType to Obtainium" width="30%"></a>
   <a href="https://github.com/TypeType-Video/TypeType-Android/releases/latest"><img src="https://raw.githubusercontent.com/TypeType-Video/TypeType-Android/main/assets/badges/signed-apk.svg" alt="Download the latest signed TypeType APK" width="30%"></a>
 </p>
 
@@ -97,7 +98,7 @@ captions, SponsorBlock, comments, and native playback controls.
 TypeType Android supports Android 6.0 and newer without requiring Google Play
 Services. Read the
 [Android installation guide](https://github.com/TypeType-Video/TypeType-Android#install)
-for F-Droid and signed APK instructions.
+for F-Droid, Obtainium, and signed APK instructions.
 
 ## Self-host TypeType
 
