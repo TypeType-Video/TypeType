@@ -177,6 +177,31 @@ if PATH="${fake_bin}:${PATH}" \
   exit 1
 fi
 
+last_kotlin_image='TYPETYPE_SERVER_IMAGE=ghcr.io/typetype-video/typetype-server:1.22.0'
+pin_kotlin() {
+  PATH="${fake_bin}:${PATH}" \
+  FAKE_DOCKER_LOG="$docker_log" \
+  FAKE_PYTHON_LOG="$python_log" \
+    bash "${repository}/scripts/install-stack.sh" \
+      --source-dir "$repository" \
+      --dir "${temporary}/pinned-kotlin-stack" \
+      "$@" \
+      --download-only \
+      --yes > "${temporary}/pinned-kotlin.log"
+}
+pin_kotlin --server kotlin --version 1.23.0
+grep -Fxq "$last_kotlin_image" "${temporary}/pinned-kotlin-stack/.env"
+grep -Fxq 'TYPETYPE_VERSION=1.23.0' "${temporary}/pinned-kotlin-stack/.env"
+grep -q 'Move to the Go server' "${temporary}/pinned-kotlin.log"
+pin_kotlin --version 1.21.0
+if grep -Fxq "$last_kotlin_image" "${temporary}/pinned-kotlin-stack/.env"; then
+  echo "a release that has its own Kotlin image must use it" >&2
+  exit 1
+fi
+sed -i 's|^TYPETYPE_SERVER_IMAGE=.*|TYPETYPE_SERVER_IMAGE=example.org/own:1|' "${temporary}/pinned-kotlin-stack/.env"
+pin_kotlin --version 1.24.0
+grep -Fxq 'TYPETYPE_SERVER_IMAGE=example.org/own:1' "${temporary}/pinned-kotlin-stack/.env"
+
 pinned_go_dir="${temporary}/pinned-go-stack"
 : > "$docker_log"
 PATH="${fake_bin}:${PATH}" \

@@ -28,9 +28,9 @@ Docker Engine and Docker Compose v2 are required for the self-hosted stack.
 curl -fsSL https://raw.githubusercontent.com/TypeType-Video/TypeType/main/scripts/install-stack.sh | bash
 ```
 
-New installs run the [Go server](https://typetype-video.github.io/Docs-TypeType/self-hosting/go-server), in beta. If your instance still runs the
-Kotlin server, I recommend starting the migration now with `--server go`; `--server kotlin` keeps
-the Kotlin server.
+New installs run the [Go server](https://typetype-video.github.io/Docs-TypeType/self-hosting/go-server). The Kotlin
+server is archived: it stops at 1.22.0 and gets no more updates. If your instance still runs it, move with
+`--server go`: your accounts and data are kept.
 
 ## Web app
 

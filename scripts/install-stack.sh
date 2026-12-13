@@ -16,6 +16,7 @@ TYPETYPE_VERSION=""
 IMAGE_CHANNEL=""
 # Written by earlier installers; the Go server now follows TYPETYPE_VERSION like the other images.
 GO_SERVER_LATEST_IMAGE="ghcr.io/typetype-video/typetype-server-go:latest"
+LAST_KOTLIN_SERVER_IMAGE="ghcr.io/typetype-video/typetype-server:1.22.0"
 INSTALL_DIR_SET=0
 ENV_FILE_CREATED=0
 BACKUP_DIR=""
@@ -65,7 +66,7 @@ Options:
   --yes                 Start Docker automatically without prompts
   --recommender         Add the optional recommender
   --twitch              Add the optional Twitch support (TypeType-Live)
-  --server <go|kotlin>  Server to run: go (beta, default for new installs) or kotlin; kept on updates
+  --server <go|kotlin>  Server to run: go (default for new installs) or kotlin (archived, stops at 1.22.0); kept on updates
   --download-only       Download/update files only, do not start Docker
   --source-dir <path>   Copy files from a local repo path (advanced)
   -h, --help            Show this help
@@ -610,14 +611,37 @@ go_server_image_exists() {
     return 0
   fi
   version="$(pinned_version)"
-  [[ "${version}" =~ ^([0-9]+)\.([0-9]+)\.[0-9]+$ ]] || return 0
-  (( BASH_REMATCH[1] > 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] >= 21) ))
+  ! is_release "${version}" || release_reaches "${version}" 21
+}
+
+is_release() {
+  [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+}
+
+# release_reaches <x.y.z> <minor>: whether the release is 1.<minor>.0 or later.
+release_reaches() {
+  [[ "$1" =~ ^([0-9]+)\.([0-9]+)\. ]] && (( BASH_REMATCH[1] > 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] >= $2) ))
+}
+
+# The Kotlin server has no image after 1.22.0: an install pinned to a later release keeps that one.
+ensure_kotlin_server_image() {
+  local env_file="$1" image version
+  image="$(get_env_var "${env_file}" "TYPETYPE_SERVER_IMAGE")"
+  version="$(pinned_version)"
+  if is_release "${version}" && release_reaches "${version}" 23; then
+    if [[ -z "${image}" ]]; then
+      set_env_var "${env_file}" "TYPETYPE_SERVER_IMAGE" "${LAST_KOTLIN_SERVER_IMAGE}"
+    fi
+  elif [[ "${image}" == "${LAST_KOTLIN_SERVER_IMAGE}" ]]; then
+    set_env_var "${env_file}" "TYPETYPE_SERVER_IMAGE" ""
+  fi
 }
 
 ensure_server_env() {
   local env_file="$1"
   set_env_var "${env_file}" "TYPETYPE_SERVER" "${SERVER_FLAVOR}"
   if [[ "${SERVER_FLAVOR}" != "go" ]]; then
+    ensure_kotlin_server_image "${env_file}"
     return 0
   fi
   local image
@@ -846,9 +870,9 @@ choose_server
 if [[ "${SERVER_FLAVOR}" == "go" ]]; then
   GO_SERVER_COMPOSE_FILE="${INSTALL_DIR}/docker-compose.go.yml"
   COMPOSE_ARGS+=(-f "${GO_SERVER_COMPOSE_FILE}")
-  echo "[install] Go server (beta). Use --server kotlin to run the Kotlin server instead."
+  echo "[install] Go server."
 else
-  echo "[install] Kotlin server. Moving to the Go server (beta) is recommended: run the installer with --server go."
+  echo "[install] Kotlin server: it is archived and stops at 1.22.0, without any more updates. Move to the Go server with --server go: your accounts and data are kept."
 fi
 if [[ -f "${INSTALL_DIR}/docker-compose.override.yml" ]]; then
   CUSTOM_COMPOSE_FILE="${INSTALL_DIR}/docker-compose.override.yml"
