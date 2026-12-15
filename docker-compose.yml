@@ -20,7 +20,8 @@ services:
       retries: 12
     restart: unless-stopped
   typetype-server:
-    image: ${TYPETYPE_SERVER_IMAGE:-ghcr.io/typetype-video/typetype-server:${TYPETYPE_VERSION:-latest}}
+    image: ${TYPETYPE_GO_SERVER_IMAGE:-ghcr.io/typetype-video/typetype-server-go:${TYPETYPE_VERSION:-latest}}
+    user: "100:101"
     ports:
       - "${HOST_BIND_SERVER:-127.0.0.1}:${HOST_PORT_SERVER:-8080}:8080"
     environment:
@@ -45,6 +46,7 @@ services:
       YOUTUBE_REMOTE_LOGIN_TTL_MS: ${YOUTUBE_REMOTE_LOGIN_TTL_MS:-480000}
       YOUTUBE_REMOTE_LOGIN_MAX_SESSIONS: ${YOUTUBE_REMOTE_LOGIN_MAX_SESSIONS:-2}
       YOUTUBE_REMOTE_LOGIN_MAX_FRAME_BYTES: ${YOUTUBE_REMOTE_LOGIN_MAX_FRAME_BYTES:-524288}
+      PLUGIN_SECRET_ENCRYPTION_KEY_FILE: /run/typetype-secrets/plugin_secret_encryption_key
     volumes:
       - typetype_secrets:/run/typetype-secrets:ro
     depends_on:
@@ -55,7 +57,7 @@ services:
       typetype-downloader:
         condition: service_started
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health"]
+      test: ["CMD", "/ko-app/typetype-server", "health"]
     restart: unless-stopped
 
   typetype-downloader:
