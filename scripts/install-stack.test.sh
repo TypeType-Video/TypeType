@@ -40,7 +40,6 @@ for file in \
   docker-compose.arm64.yml \
   docker-compose.recommender.yml \
   docker-compose.twitch.yml \
-  docker-compose.go.yml \
   .env.example \
   .env \
   scripts/install-stack.sh \
@@ -77,156 +76,55 @@ if grep -q 'docker-compose.twitch.yml' "$docker_log"; then
   exit 1
 fi
 grep -Fxq 'TWITCH_ENABLED=false' "${install_dir}/.env"
-grep -q 'compose .*docker-compose.go.yml .*config -q ' "$docker_log"
 grep -Fxq 'TYPETYPE_SERVER=go' "${install_dir}/.env"
+grep -Fxq 'COMPOSE_FILE=docker-compose.yml' "${install_dir}/.env"
+grep -Fq 'docker compose up -d' "${temporary}/install.log"
+test ! -e "${install_dir}/docker-compose.go.yml"
 
-kotlin_install_dir="${temporary}/kotlin-stack"
-: > "$docker_log"
-PATH="${fake_bin}:${PATH}" \
-FAKE_DOCKER_LOG="$docker_log" \
-FAKE_PYTHON_LOG="$python_log" \
-  bash "${repository}/scripts/install-stack.sh" \
-    --source-dir "$repository" \
-    --dir "$kotlin_install_dir" \
-    --server kotlin \
-    --download-only \
-    --yes > "${temporary}/kotlin-install.log"
-
-if grep -q 'docker-compose.go.yml' "$docker_log"; then
-  echo "--server kotlin must keep the Go server out" >&2
-  exit 1
-fi
-grep -Fxq 'TYPETYPE_SERVER=kotlin' "${kotlin_install_dir}/.env"
-
-: > "$docker_log"
-PATH="${fake_bin}:${PATH}" \
-FAKE_DOCKER_LOG="$docker_log" \
-FAKE_PYTHON_LOG="$python_log" \
-  bash "${repository}/scripts/install-stack.sh" \
-    --source-dir "$repository" \
-    --dir "$kotlin_install_dir" \
-    --download-only \
-    --yes > "${temporary}/kotlin-update.log"
-
-if grep -q 'docker-compose.go.yml' "$docker_log"; then
-  echo "an update must keep the Kotlin server it found" >&2
-  exit 1
-fi
-
-: > "$docker_log"
-PATH="${fake_bin}:${PATH}" \
-FAKE_DOCKER_LOG="$docker_log" \
-FAKE_PYTHON_LOG="$python_log" \
-  bash "${repository}/scripts/install-stack.sh" \
-    --source-dir "$repository" \
-    --dir "$kotlin_install_dir" \
-    --server go \
-    --download-only \
-    --yes > "${temporary}/kotlin-to-go.log"
-
-grep -q 'compose .*docker-compose.go.yml .*config -q ' "$docker_log"
-grep -Fxq 'TYPETYPE_SERVER=go' "${kotlin_install_dir}/.env"
-grep -Fq -- '-f docker-compose.go.yml' "${temporary}/kotlin-to-go.log"
-
-sed -i '/^TYPETYPE_SERVER=/d' "${kotlin_install_dir}/.env"
-: > "$docker_log"
-PATH="${fake_bin}:${PATH}" \
-FAKE_DOCKER_LOG="$docker_log" \
-FAKE_PYTHON_LOG="$python_log" \
-  bash "${repository}/scripts/install-stack.sh" \
-    --source-dir "$repository" \
-    --dir "$kotlin_install_dir" \
-    --download-only \
-    --yes > "${temporary}/older-install.log"
-
-if grep -q 'docker-compose.go.yml' "$docker_log"; then
-  echo "an install made before TYPETYPE_SERVER ran Kotlin and must keep it" >&2
-  exit 1
-fi
-grep -Fxq 'TYPETYPE_SERVER=kotlin' "${kotlin_install_dir}/.env"
-
-old_install_dir="${temporary}/old-version-stack"
-: > "$docker_log"
-PATH="${fake_bin}:${PATH}" \
-FAKE_DOCKER_LOG="$docker_log" \
-FAKE_PYTHON_LOG="$python_log" \
-  bash "${repository}/scripts/install-stack.sh" \
-    --source-dir "$repository" \
-    --dir "$old_install_dir" \
-    --version 1.20.0 \
-    --download-only \
-    --yes > "${temporary}/old-version.log"
-
-if grep -q 'docker-compose.go.yml' "$docker_log"; then
-  echo "a release before 1.21.0 has no Go server image and must keep Kotlin" >&2
-  exit 1
-fi
-grep -Fxq 'TYPETYPE_SERVER=kotlin' "${old_install_dir}/.env"
-
-if PATH="${fake_bin}:${PATH}" \
-  FAKE_DOCKER_LOG="$docker_log" \
-  FAKE_PYTHON_LOG="$python_log" \
-  bash "${repository}/scripts/install-stack.sh" \
-    --source-dir "$repository" \
-    --dir "${temporary}/old-go-stack" \
-    --version 1.20.0 \
-    --server go \
-    --download-only \
-    --yes > "${temporary}/old-go.log" 2>&1; then
-  echo "--server go must refuse a release before 1.21.0" >&2
-  exit 1
-fi
-
-last_kotlin_image='TYPETYPE_SERVER_IMAGE=ghcr.io/typetype-video/typetype-server:1.22.0'
-pin_kotlin() {
+run_install() {
   PATH="${fake_bin}:${PATH}" \
   FAKE_DOCKER_LOG="$docker_log" \
   FAKE_PYTHON_LOG="$python_log" \
     bash "${repository}/scripts/install-stack.sh" \
       --source-dir "$repository" \
-      --dir "${temporary}/pinned-kotlin-stack" \
       "$@" \
       --download-only \
-      --yes > "${temporary}/pinned-kotlin.log"
+      --yes
 }
-pin_kotlin --server kotlin --version 1.23.0
-grep -Fxq "$last_kotlin_image" "${temporary}/pinned-kotlin-stack/.env"
-grep -Fxq 'TYPETYPE_VERSION=1.23.0' "${temporary}/pinned-kotlin-stack/.env"
-grep -q 'Move to the Go server' "${temporary}/pinned-kotlin.log"
-pin_kotlin --version 1.21.0
-if grep -Fxq "$last_kotlin_image" "${temporary}/pinned-kotlin-stack/.env"; then
-  echo "a release that has its own Kotlin image must use it" >&2
+
+kotlin_install_dir="${temporary}/kotlin-stack"
+mkdir -p "$kotlin_install_dir"
+cp "${repository}/.env.example" "${kotlin_install_dir}/.env"
+printf 'TYPETYPE_SERVER=kotlin\nTYPETYPE_SERVER_IMAGE=ghcr.io/typetype-video/typetype-server:1.22.0\n' >> "${kotlin_install_dir}/.env"
+printf 'services: {}\n' > "${kotlin_install_dir}/docker-compose.go.yml"
+run_install --dir "$kotlin_install_dir" > "${temporary}/kotlin-update.log"
+grep -q 'Moving to the Go server' "${temporary}/kotlin-update.log"
+grep -Fxq 'TYPETYPE_SERVER=go' "${kotlin_install_dir}/.env"
+if grep -q '^TYPETYPE_SERVER_IMAGE=' "${kotlin_install_dir}/.env"; then
+  echo "the Kotlin server image must not stay in .env" >&2
   exit 1
 fi
-sed -i 's|^TYPETYPE_SERVER_IMAGE=.*|TYPETYPE_SERVER_IMAGE=example.org/own:1|' "${temporary}/pinned-kotlin-stack/.env"
-pin_kotlin --version 1.24.0
-grep -Fxq 'TYPETYPE_SERVER_IMAGE=example.org/own:1' "${temporary}/pinned-kotlin-stack/.env"
+test ! -e "${kotlin_install_dir}/docker-compose.go.yml"
+run_install --dir "$kotlin_install_dir" > "${temporary}/go-update.log"
+if grep -q 'Moving to the Go server' "${temporary}/go-update.log"; then
+  echo "a Go install must not be told again that it moves to Go" >&2
+  exit 1
+fi
+
+if run_install --dir "${temporary}/old-version-stack" --version 1.20.0 > "${temporary}/old-version.log" 2>&1; then
+  echo "a release before 1.21.0 has no Go server and must be refused" >&2
+  exit 1
+fi
+if run_install --dir "${temporary}/server-option-stack" --server kotlin > "${temporary}/server-option.log" 2>&1; then
+  echo "--server is gone and must be refused" >&2
+  exit 1
+fi
 
 pinned_go_dir="${temporary}/pinned-go-stack"
-: > "$docker_log"
-PATH="${fake_bin}:${PATH}" \
-FAKE_DOCKER_LOG="$docker_log" \
-FAKE_PYTHON_LOG="$python_log" \
-  bash "${repository}/scripts/install-stack.sh" \
-    --source-dir "$repository" \
-    --dir "$pinned_go_dir" \
-    --version 1.21.0 \
-    --download-only \
-    --yes > "${temporary}/pinned-go.log"
-
-grep -q 'compose .*docker-compose.go.yml .*config -q ' "$docker_log"
-grep -Fxq 'TYPETYPE_SERVER=go' "${pinned_go_dir}/.env"
+run_install --dir "$pinned_go_dir" --version 1.21.0 > "${temporary}/pinned-go.log"
 grep -Fxq 'TYPETYPE_VERSION=1.21.0' "${pinned_go_dir}/.env"
-
 printf 'TYPETYPE_GO_SERVER_IMAGE=ghcr.io/typetype-video/typetype-server-go:latest\n' >> "${pinned_go_dir}/.env"
-PATH="${fake_bin}:${PATH}" \
-FAKE_DOCKER_LOG="$docker_log" \
-FAKE_PYTHON_LOG="$python_log" \
-  bash "${repository}/scripts/install-stack.sh" \
-    --source-dir "$repository" \
-    --dir "$pinned_go_dir" \
-    --download-only \
-    --yes > /dev/null
+run_install --dir "$pinned_go_dir" > /dev/null
 grep -Fxq 'TYPETYPE_GO_SERVER_IMAGE=' "${pinned_go_dir}/.env"
 
 twitch_install_dir="${temporary}/twitch-stack"
@@ -243,6 +141,7 @@ FAKE_PYTHON_LOG="$python_log" \
 
 grep -q 'compose .*docker-compose.twitch.yml .*config -q ' "$docker_log"
 grep -Fxq 'TWITCH_ENABLED=true' "${twitch_install_dir}/.env"
+grep -Fxq 'COMPOSE_FILE=docker-compose.yml:docker-compose.twitch.yml' "${twitch_install_dir}/.env"
 grep -Fq 'COMPOSE_TWITCH_FILE=docker-compose.twitch.yml ./scripts/run-stack-init.sh' \
   "${temporary}/twitch-install.log"
 
@@ -273,7 +172,7 @@ FAKE_PYTHON_LOG="$python_log" \
 
 grep -q 'compose .*docker-compose.recommender.yml .*config -q ' "$docker_log"
 grep -Fxq 'RECOMMENDER_ENABLED=true' "${recommender_install_dir}/.env"
-grep -Fq -- '-f docker-compose.recommender.yml' "${temporary}/recommender-install.log"
+grep -Fxq 'COMPOSE_FILE=docker-compose.yml:docker-compose.recommender.yml' "${recommender_install_dir}/.env"
 grep -Fq 'COMPOSE_RECOMMENDER_FILE=docker-compose.recommender.yml ./scripts/run-stack-init.sh' \
   "${temporary}/recommender-install.log"
 
@@ -296,10 +195,10 @@ FAKE_PYTHON_LOG="$python_log" \
   bash "${repository}/scripts/install-stack.sh" \
     --source-dir "$repository" \
     --dir "$pinned_install_dir" \
-    --version 1.15.0 \
+    --version 1.21.0 \
     --download-only \
     --yes > "${temporary}/pinned-install.log"
-grep -Fxq 'TYPETYPE_VERSION=1.15.0' "${pinned_install_dir}/.env"
+grep -Fxq 'TYPETYPE_VERSION=1.21.0' "${pinned_install_dir}/.env"
 [[ "$(grep -c '^TYPETYPE_VERSION=' "${pinned_install_dir}/.env")" -eq 1 ]]
 
 if PATH="${fake_bin}:${PATH}" FAKE_DOCKER_LOG="$docker_log" FAKE_PYTHON_LOG="$python_log" \
@@ -363,6 +262,7 @@ grep -Fxq 'YOUTUBE_REMOTE_LOGIN_CALLBACK_BASE_URL=http://typetype-beta-server:80
 grep -Fxq 'TYPETYPE_API_BASE=http://typetype-beta-server:8080' \
   "$beta_install_dir/.env"
 grep -Fxq 'TYPETYPE_SERVER_HOST=typetype-beta-server' "$beta_install_dir/.env"
+grep -Fxq 'COMPOSE_FILE=docker-compose.dev.yml' "$beta_install_dir/.env"
 
 beta_recommender_dir="${temporary}/beta-recommender-stack"
 PATH="${fake_bin}:${PATH}" \

@@ -10,20 +10,17 @@ BETA_STACK=0
 AUTO_APPROVE=0
 RECOMMENDER_STACK=0
 TWITCH_STACK=0
-SERVER_FLAVOR=""
 REF_SET=0
 TYPETYPE_VERSION=""
 IMAGE_CHANNEL=""
 # Written by earlier installers; the Go server now follows TYPETYPE_VERSION like the other images.
 GO_SERVER_LATEST_IMAGE="ghcr.io/typetype-video/typetype-server-go:latest"
-LAST_KOTLIN_SERVER_IMAGE="ghcr.io/typetype-video/typetype-server:1.22.0"
 INSTALL_DIR_SET=0
 ENV_FILE_CREATED=0
 BACKUP_DIR=""
 CUSTOM_COMPOSE_FILE=""
 RECOMMENDER_COMPOSE_FILE=""
 TWITCH_COMPOSE_FILE=""
-GO_SERVER_COMPOSE_FILE=""
 
 DEFAULT_DOWNLOADER_S3_ACCESS_KEY="SET_ME_ACCESS_KEY"
 DEFAULT_DOWNLOADER_S3_SECRET_KEY="SET_ME_SECRET_KEY"
@@ -66,7 +63,6 @@ Options:
   --yes                 Start Docker automatically without prompts
   --recommender         Add the optional recommender
   --twitch              Add the optional Twitch support (TypeType-Live)
-  --server <go|kotlin>  Server to run: go (default for new installs) or kotlin (archived, stops at 1.22.0); kept on updates
   --download-only       Download/update files only, do not start Docker
   --source-dir <path>   Copy files from a local repo path (advanced)
   -h, --help            Show this help
@@ -117,16 +113,6 @@ while [[ $# -gt 0 ]]; do
     --twitch)
       TWITCH_STACK=1
       shift
-      ;;
-    --server)
-      case "${2:-}" in
-        go|kotlin) SERVER_FLAVOR="$2" ;;
-        *)
-          echo "[install] --server takes go or kotlin" >&2
-          exit 1
-          ;;
-      esac
-      shift 2
       ;;
     --download-only)
       START_STACK=0
@@ -440,24 +426,27 @@ is_arm64_host() {
 }
 
 compose_command_hint() {
-  local command="$1"
-  local args="-f ${COMPOSE_NAME}"
+  printf 'docker compose %s' "$1"
+}
+
+# COMPOSE_FILE in .env lists the files of this stack, so a plain "docker compose ..." in the install directory runs the
+# same stack as the installer.
+ensure_compose_files_env() {
+  local env_file="$1"
+  local files="${COMPOSE_NAME}"
   if [[ ${USE_ARM64_OVERRIDE} -eq 1 ]]; then
-    args="${args} -f docker-compose.arm64.yml"
+    files="${files}:docker-compose.arm64.yml"
   fi
   if [[ ${RECOMMENDER_STACK} -eq 1 ]]; then
-    args="${args} -f docker-compose.recommender.yml"
+    files="${files}:docker-compose.recommender.yml"
   fi
   if [[ ${TWITCH_STACK} -eq 1 ]]; then
-    args="${args} -f docker-compose.twitch.yml"
-  fi
-  if [[ "${SERVER_FLAVOR}" == "go" ]]; then
-    args="${args} -f docker-compose.go.yml"
+    files="${files}:docker-compose.twitch.yml"
   fi
   if [[ -n "${CUSTOM_COMPOSE_FILE}" ]]; then
-    args="${args} -f docker-compose.override.yml"
+    files="${files}:docker-compose.override.yml"
   fi
-  printf 'docker compose %s --env-file .env %s' "${args}" "${command}"
+  set_env_var "${env_file}" "COMPOSE_FILE" "${files}"
 }
 
 choose_release_channel() {
@@ -568,28 +557,13 @@ choose_twitch() {
   fi
 }
 
-# The server is kept from one run to the next in TYPETYPE_SERVER. A new install gets the Go server; an install made
-# before that setting existed ran the Kotlin server and keeps it until --server go.
-choose_server() {
-  local explicit=0
-  if [[ -n "${SERVER_FLAVOR}" ]]; then
-    explicit=1
-  elif [[ ! -f "${INSTALL_DIR}/.env" ]]; then
-    SERVER_FLAVOR="go"
-  elif [[ "$(get_env_var "${INSTALL_DIR}/.env" "TYPETYPE_SERVER")" == "go" ]]; then
-    SERVER_FLAVOR="go"
-  else
-    SERVER_FLAVOR="kotlin"
-  fi
-  if [[ "${SERVER_FLAVOR}" != "go" ]] || go_server_image_exists; then
+# The stack runs the Go server, whose images start with TypeType 1.21.0.
+check_server_image() {
+  if go_server_image_exists; then
     return 0
   fi
-  if [[ ${explicit} -eq 1 ]]; then
-    echo "[install] The Go server images start with TypeType 1.21.0: pin 1.21.0 or later, or use --server kotlin." >&2
-    exit 1
-  fi
-  echo "[install] TypeType $(pinned_version) has no Go server image: keeping the Kotlin server."
-  SERVER_FLAVOR="kotlin"
+  echo "[install] TypeType $(pinned_version) is older than the Go server: pin 1.21.0 or later, or use --latest." >&2
+  exit 1
 }
 
 pinned_version() {
@@ -623,27 +597,14 @@ release_reaches() {
   [[ "$1" =~ ^([0-9]+)\.([0-9]+)\. ]] && (( BASH_REMATCH[1] > 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] >= $2) ))
 }
 
-# The Kotlin server has no image after 1.22.0: an install pinned to a later release keeps that one.
-ensure_kotlin_server_image() {
-  local env_file="$1" image version
-  image="$(get_env_var "${env_file}" "TYPETYPE_SERVER_IMAGE")"
-  version="$(pinned_version)"
-  if is_release "${version}" && release_reaches "${version}" 23; then
-    if [[ -z "${image}" ]]; then
-      set_env_var "${env_file}" "TYPETYPE_SERVER_IMAGE" "${LAST_KOTLIN_SERVER_IMAGE}"
-    fi
-  elif [[ "${image}" == "${LAST_KOTLIN_SERVER_IMAGE}" ]]; then
-    set_env_var "${env_file}" "TYPETYPE_SERVER_IMAGE" ""
-  fi
-}
-
+# An install without TYPETYPE_SERVER=go ran the Kotlin server, whose image could be pinned in TYPETYPE_SERVER_IMAGE.
 ensure_server_env() {
   local env_file="$1"
-  set_env_var "${env_file}" "TYPETYPE_SERVER" "${SERVER_FLAVOR}"
-  if [[ "${SERVER_FLAVOR}" != "go" ]]; then
-    ensure_kotlin_server_image "${env_file}"
-    return 0
+  if [[ ${ENV_FILE_CREATED} -eq 0 && "$(get_env_var "${env_file}" "TYPETYPE_SERVER")" != "go" ]]; then
+    echo "[install] Moving to the Go server: the Kotlin server is archived. Your accounts and data are kept."
   fi
+  set_env_var "${env_file}" "TYPETYPE_SERVER" "go"
+  sed -i '/^TYPETYPE_SERVER_IMAGE=/d' "${env_file}"
   local image
   image="$(get_env_var "${env_file}" "TYPETYPE_GO_SERVER_IMAGE")"
   if [[ ${BETA_STACK} -eq 1 && ( -z "${image}" || "${image}" == "${GO_SERVER_LATEST_IMAGE}" ) ]]; then
@@ -827,7 +788,7 @@ fetch_file "${COMPOSE_SOURCE}" "${COMPOSE_FILE}"
 fetch_file "docker-compose.arm64.yml" "${ARM64_COMPOSE_FILE}"
 fetch_file "docker-compose.recommender.yml" "${INSTALL_DIR}/docker-compose.recommender.yml"
 fetch_file "docker-compose.twitch.yml" "${INSTALL_DIR}/docker-compose.twitch.yml"
-fetch_file "docker-compose.go.yml" "${INSTALL_DIR}/docker-compose.go.yml"
+rm -f "${INSTALL_DIR}/docker-compose.go.yml"
 fetch_file ".env.example" "${INSTALL_DIR}/.env.example"
 fetch_file "scripts/install-stack.sh" "${INSTALL_DIR}/scripts/install-stack.sh"
 fetch_file "scripts/bootstrap-env.sh" "${INSTALL_DIR}/scripts/bootstrap-env.sh"
@@ -866,14 +827,7 @@ if [[ ${TWITCH_STACK} -eq 1 ]]; then
   COMPOSE_ARGS+=(-f "${TWITCH_COMPOSE_FILE}")
   echo "[install] Twitch support added to the stack."
 fi
-choose_server
-if [[ "${SERVER_FLAVOR}" == "go" ]]; then
-  GO_SERVER_COMPOSE_FILE="${INSTALL_DIR}/docker-compose.go.yml"
-  COMPOSE_ARGS+=(-f "${GO_SERVER_COMPOSE_FILE}")
-  echo "[install] Go server."
-else
-  echo "[install] Kotlin server: it is archived and stops at 1.22.0, without any more updates. Move to the Go server with --server go: your accounts and data are kept."
-fi
+check_server_image
 if [[ -f "${INSTALL_DIR}/docker-compose.override.yml" ]]; then
   CUSTOM_COMPOSE_FILE="${INSTALL_DIR}/docker-compose.override.yml"
   COMPOSE_ARGS+=(-f "${CUSTOM_COMPOSE_FILE}")
@@ -907,6 +861,7 @@ ensure_beta_internal_server_env "${INSTALL_DIR}/.env"
 ensure_recommender_env "${INSTALL_DIR}/.env"
 ensure_twitch_env "${INSTALL_DIR}/.env"
 ensure_server_env "${INSTALL_DIR}/.env"
+ensure_compose_files_env "${INSTALL_DIR}/.env"
 "${INSTALL_DIR}/scripts/bootstrap-env.sh"
 
 if [[ ${BETA_STACK} -eq 1 ]]; then

@@ -29,9 +29,9 @@ Docker Engine and Docker Compose v2 are required for the self-hosted stack.
 curl -fsSL https://raw.githubusercontent.com/TypeType-Video/TypeType/main/scripts/install-stack.sh | bash
 ```
 
-New installs run the [Go server](https://typetype-video.github.io/Docs-TypeType/self-hosting/go-server). The Kotlin
-server is archived: it stops at 1.22.0 and gets no more updates. If your instance still runs it, move with
-`--server go`: your accounts and data are kept.
+TypeType runs the [Go server](https://typetype-video.github.io/Docs-TypeType/self-hosting/go-server). The Kotlin
+server is archived: an instance that still runs it moves to the Go server the next time you run the installer, and
+keeps its accounts and data.
 
 ## Web app
 
@@ -107,6 +107,8 @@ and rollback tools, release coordination, and project issue tracker. The web
 and Android clients both connect to the same TypeType instance.
 
 The installer creates `~/typetype-stack`, generates installation-specific secrets, and asks before starting the stack.
+It lists the stack's Compose files in `COMPOSE_FILE` in `.env`, so a plain `docker compose ...` in that directory
+always runs the whole stack, optional services included.
 
 The first startup runs one short-lived `typetype-init` task. It creates the
 Downloader database, prepares the Garage configuration, and stores the private
@@ -151,8 +153,11 @@ curl -fsSL https://raw.githubusercontent.com/TypeType-Video/TypeType/main/script
 Or by hand on an existing stack:
 
 ```sh
+Add `:docker-compose.recommender.yml` at the end of `COMPOSE_FILE` in `.env`, then:
+
+```sh
 COMPOSE_RECOMMENDER_FILE=docker-compose.recommender.yml ./scripts/run-stack-init.sh
-docker compose -f docker-compose.yml -f docker-compose.recommender.yml up -d --wait
+docker compose up -d --wait
 ```
 
 The installer switches it on (`RECOMMENDER_ENABLED=true`); by hand, switch it on in
@@ -160,12 +165,11 @@ the admin console. Each user still chooses to turn it on for themselves.
 
 Remove it:
 
-Set `RECOMMENDER_ENABLED=false` in `.env` before removing the overlay, or the
-installer will enable it again on a future update. For a beta stack, use
-`docker-compose.dev.yml` instead of `docker-compose.yml`.
+Set `RECOMMENDER_ENABLED=false` in `.env`, or the installer will enable it again on a future update, and take
+`:docker-compose.recommender.yml` out of `COMPOSE_FILE`. Then:
 
 ```sh
-docker compose -f docker-compose.yml up -d --remove-orphans --wait
+docker compose up -d --remove-orphans --wait
 ```
 
 The home page goes back to the standard one and the option disappears. User
@@ -192,13 +196,16 @@ curl -fsSL https://raw.githubusercontent.com/TypeType-Video/TypeType/main/script
 Or by hand on an existing stack:
 
 ```sh
+Add `:docker-compose.twitch.yml` at the end of `COMPOSE_FILE` in `.env`, then:
+
+```sh
 COMPOSE_TWITCH_FILE=docker-compose.twitch.yml ./scripts/run-stack-init.sh
-docker compose -f docker-compose.yml -f docker-compose.twitch.yml up -d --wait
+docker compose up -d --wait
 ```
 
-Remove it: set `TWITCH_ENABLED=false` in `.env`, so a future update does not add it again, then start the stack
-without the overlay (`docker compose -f docker-compose.yml up -d --remove-orphans --wait`). Linked Twitch
-accounts stay encrypted in the database.
+Remove it: set `TWITCH_ENABLED=false` in `.env`, so a future update does not add it again, take
+`:docker-compose.twitch.yml` out of `COMPOSE_FILE`, then run `docker compose up -d --remove-orphans --wait`.
+Linked Twitch accounts stay encrypted in the database.
 
 ### Maintain your instance
 
