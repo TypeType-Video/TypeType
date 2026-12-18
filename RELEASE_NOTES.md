@@ -6,7 +6,9 @@ With TypeType 1.24.0, u can pause a video for hours and pick it up where u left 
 
 Thank u to **@tellur1an**, who just became a sponsor, and to **@Toastienergy**, who has sponsored TypeType every month since July!
 
-TypeType is free, without ads, and it stays that way. If u ever feel like supporting it, there is [Ko-fi](https://ko-fi.com/typetypevideo), [Liberapay](https://liberapay.com/TypeType-Video) or [GitHub Sponsors](https://github.com/sponsors/Priveetee).
+> [!TIP]
+> **TypeType is free, without ads, and it stays that way.**
+> If u ever feel like supporting it, there is **[Ko-fi](https://ko-fi.com/typetypevideo)**, **[Liberapay](https://liberapay.com/TypeType-Video)** or **[GitHub Sponsors](https://github.com/sponsors/Priveetee)**.
 
 ## Playback
 
