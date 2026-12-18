@@ -2,17 +2,11 @@
 
 With TypeType 1.24.0, u can pause a video for hours and pick it up where u left it, arrange ur sidebar, and hide videos labeled as AI. Ur subscriptions come back faster, and ur phone can queue videos on ur TV.
 
-## Support TypeType
+## Sponsors
 
-**A huge thank u to @tellur1an, the new TypeType sponsor!** And to @Toastienergy, who has sponsored TypeType every month since July.
+Thank u to **@tellur1an**, who just became a sponsor, and to **@Toastienergy**, who has sponsored TypeType every month since July!
 
-TypeType is free and has no ads. If u want to help too, pick the one u like:
-
-- [**Ko-fi**](https://ko-fi.com/typetypevideo): a one-time or monthly tip.
-- [**Liberapay**](https://liberapay.com/TypeType-Video): a recurring donation.
-- [**GitHub Sponsors**](https://github.com/sponsors/Priveetee): from ur GitHub account.
-
-It pays for the servers and gives me more time to work on TypeType. Thank u in advance to everyone who is ready to help!
+TypeType is free, without ads, and it stays that way. If u ever feel like supporting it, there is [Ko-fi](https://ko-fi.com/typetypevideo), [Liberapay](https://liberapay.com/TypeType-Video) or [GitHub Sponsors](https://github.com/sponsors/Priveetee).
 
 ## Playback
 
