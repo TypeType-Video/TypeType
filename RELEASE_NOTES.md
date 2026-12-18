@@ -1,3 +1,73 @@
+# TypeType 1.24.0
+
+> **Want to help TypeType?** U can now support it on [Ko-fi](https://ko-fi.com/typetypevideo) and [Liberapay](https://liberapay.com/TypeType-Video), or on [GitHub Sponsors](https://github.com/sponsors/Priveetee). It pays for the servers and gives me more time to work on it. Thank u in advance to everyone who is ready to help!
+
+With TypeType 1.24.0, u can pause a video for hours and pick it up where u left it, arrange ur sidebar, and hide videos labeled as AI. Ur subscriptions come back faster, and ur phone can queue videos on ur TV.
+
+## Playback
+
+- Pause a video, come back much later, and it goes on from the same moment instead of reloading (#494).
+- YouTube end screens show up again at the end of a video.
+- Live streams from plugins no longer stop after about 30 seconds (#497).
+- The player prepares each video once, in the quality it will really start at, so fewer requests go to YouTube.
+
+## Ur subscriptions
+
+- New videos no longer move the list while u browse: a button above the feed offers them.
+- The feed no longer stays hours behind when YouTube refuses some channels, and it survives a server restart.
+- When the server needs time to fetch everything, a small TV zaps through ur channels and says how long is left. U can leave the page, the server keeps going.
+
+## Make it urs
+
+- Customize the sidebar: reorder the entries and hide the ones u never use (#490). It is saved to ur account.
+- Hide videos labeled as AI (#421). YouTube shows that label only on the video page, so TypeType knows a video once someone on ur instance has opened it. The admin turns this on first, then each user chooses.
+- See an estimate of the dislikes of a YouTube video, from Return YouTube Dislike. The admin turns it on, and can point it to another server.
+
+## Links and playlists
+
+- Paste a link in the search box and it opens: a video, a channel or a playlist from YouTube, Twitch, BiliBili, NicoNico or TypeType.
+- BiliBili and NicoNico lists open as playlists.
+- Save to playlist now ticks every playlist that already holds the video, and no longer adds it twice (#493).
+
+## Fixes
+
+- Related videos stay compact in cinema mode (#484).
+- Videos u started or saved in a playlist get their missing title, views, date and channel back, even on an instance closed to guests (#498).
+- Videos keep their description, tags and date even when YouTube refuses their page to ur server.
+- A video that only plays with a YouTube account now says it is unavailable, instead of saying that YouTube blocks ur server and trying again forever.
+- Admins can open every bug report again: some old ones did not load.
+
+## For the apps
+
+TypeType TV 1.0.0, TypeType for Android 1.16.0 and TypeType for iOS 1.2.0 need this version for:
+
+- Queueing videos on the TV from ur phone.
+- The order of the Library sections, saved to ur account (#491).
+- The waiting screen of the subscriptions.
+
+## For self-hosters
+
+- Run the installer again to update. It now writes the Compose files of ur stack in `COMPOSE_FILE`, so a plain `docker compose up -d` always runs the whole stack.
+- The installer no longer offers the Kotlin server. An instance that still runs it moves to the Go server and keeps its accounts and data.
+- The server uses much less memory on instances with many users, and more of it when its container allows a lot.
+- AI labels and dislike estimates are off by default. The privacy page explains what each one stores and sends.
+
+## Thanks
+
+On GitHub:
+
+- @claygorman found and fixed the playlist ticks (#493, [Frontend #147](https://github.com/TypeType-Video/TypeType-Frontend/pull/147)).
+- @tellur1an found why plugin lives stopped (#497), and now sponsors TypeType. Thank u so much!
+- @therealresonix (#494) and @prelxde (#484) reported the bugs above.
+- @Toastienergy (#490, #491) and @303inmyheart (#421) asked for the new options.
+- @Toastienergy also noticed that the views of videos in playlists never changed, and still sponsors TypeType every month.
+
+On Discord:
+
+- shady0 reported the home page bugs, with screenshots (#498).
+- Ryan and ΣЯΛZΣ reported the subscriptions that stayed hours behind.
+- Thanks to everyone else who reports bugs there, it really helps.
+
 # TypeType 1.23.0
 
 TypeType 1.23.0 is the first release with a single server, the Go one. Lives go up to 2160p, ur video waits by itself when YouTube blocks the server, u can like, dislike and hide videos, translate YouTube comments, and add SponsorBlock segments without leaving the page. Web, server, token, downloader, Live and Signals are all 1.23.0.
