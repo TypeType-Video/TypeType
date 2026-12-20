@@ -1,8 +1,39 @@
+# TypeType 1.24.1
+
+A small update that fixes ur history, the names in comments, and servers stuck behind a slow VPN.
+
+## Fixes
+
+- Removing a video from ur history now removes every time u watched it. Before, only the last one went away and the video came back.
+- Comments from some old YouTube channels show their author's name again instead of an empty one.
+
+Both work on the web and in every app, without updating the apps.
+
+## For self-hosters
+
+These two only concern servers that send YouTube through a VPN and let TypeType change its exit:
+
+- When the VPN becomes very slow, the server notices it and moves to another exit by itself. Before, it only moved when YouTube refused the exit.
+- After a move, videos work again as soon as YouTube answers, instead of waiting up to ten minutes for the VPN to report its public IP.
+
+Run the installer again to update.
+
+---
+
+If u want to help pay for the servers, there is [Ko-fi](https://ko-fi.com/typetypevideo), [Liberapay](https://liberapay.com/TypeType-Video) or [GitHub Sponsors](https://github.com/sponsors/Priveetee).
+
 # TypeType 1.24.0
 
-> **Want to help TypeType?** U can now support it on [Ko-fi](https://ko-fi.com/typetypevideo) and [Liberapay](https://liberapay.com/TypeType-Video), or on [GitHub Sponsors](https://github.com/sponsors/Priveetee). It pays for the servers and gives me more time to work on it. Thank u in advance to everyone who is ready to help!
-
 With TypeType 1.24.0, u can pause a video for hours and pick it up where u left it, arrange ur sidebar, and hide videos labeled as AI. Ur subscriptions come back faster, and ur phone can queue videos on ur TV.
+
+## Sponsors
+
+Thank u to **@tellur1an**, who just became a sponsor, and to **@Toastienergy**, who has sponsored TypeType every month since July!
+
+> [!TIP]
+> ### <ins>TypeType is free, without ads, and it stays that way.</ins>
+>
+> If u ever feel like supporting it, there is **[Ko-fi](https://ko-fi.com/typetypevideo)**, **[Liberapay](https://liberapay.com/TypeType-Video)** or **[GitHub Sponsors](https://github.com/sponsors/Priveetee)**. It pays for the servers and gives me more time to work on it.
 
 ## Playback
 
@@ -57,10 +88,10 @@ TypeType TV 1.0.0, TypeType for Android 1.16.0 and TypeType for iOS 1.2.0 need t
 On GitHub:
 
 - @claygorman found and fixed the playlist ticks (#493, [Frontend #147](https://github.com/TypeType-Video/TypeType-Frontend/pull/147)).
-- @tellur1an found why plugin lives stopped (#497), and now sponsors TypeType. Thank u so much!
+- @tellur1an found why plugin lives stopped (#497).
 - @therealresonix (#494) and @prelxde (#484) reported the bugs above.
 - @Toastienergy (#490, #491) and @303inmyheart (#421) asked for the new options.
-- @Toastienergy also noticed that the views of videos in playlists never changed, and still sponsors TypeType every month.
+- @Toastienergy also noticed that the views of videos in playlists never changed.
 
 On Discord:
 
