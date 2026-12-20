@@ -46,6 +46,12 @@ Thank you to [@Toastienergy](https://github.com/Toastienergy) and [@tellur1an](h
 
 If you want to help pay for the servers, there is [Ko-fi](https://ko-fi.com/typetypevideo), [Liberapay](https://liberapay.com/TypeType-Video) or [GitHub Sponsors](https://github.com/sponsors/Priveetee).
 
+## About
+
+[How we use AI](AI_TRANSPARENCY.md) · [Release notes](https://github.com/TypeType-Video/TypeType/releases) · [Git mirror](https://git.typetype.video/TypeType-Video)
+
+This repository is under the [MIT License](LICENSE); each component has its own. TypeType is not affiliated with YouTube, Google, Twitch, NicoNico or BiliBili.
+
 ## Star history
 
 <a href="https://star-history.dera.page/#TypeType-Video/TypeType">
@@ -58,9 +64,3 @@ If you want to help pay for the servers, there is [Ko-fi](https://ko-fi.com/type
 
 The chart is rendered by [SimRepo](https://github.com/Mubelotix/SimRepo), a
 token-free GitHub star history service.
-
-## About
-
-[How we use AI](AI_TRANSPARENCY.md) · [Release notes](https://github.com/TypeType-Video/TypeType/releases) · [Git mirror](https://git.typetype.video/TypeType-Video)
-
-This repository is under the [MIT License](LICENSE); each component has its own. TypeType is not affiliated with YouTube, Google, Twitch, NicoNico or BiliBili.
