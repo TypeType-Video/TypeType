@@ -6,7 +6,7 @@ Watch YouTube, Twitch, NicoNico and BiliBili from your own server. Your history,
 
 [Try it](https://watch.typetype.video) · [Website](https://typetype.video) · [Documentation](https://typetype-video.github.io/Docs-TypeType/) · [Discord](https://discord.gg/SqgqYRFJvW) · [Lemmy](https://blorp.lemmy.zip/home/c/TypeType@lemmy.zip)
 
-![The TypeType home page](assets/screenshots/home.png)
+![The TypeType home page](assets/screenshots/home-page.png)
 
 ## Host it
 
