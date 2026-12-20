@@ -51,3 +51,16 @@ If you want to help pay for the servers, there is [Ko-fi](https://ko-fi.com/type
 [How we use AI](AI_TRANSPARENCY.md) · [Release notes](https://github.com/TypeType-Video/TypeType/releases) · [Git mirror](https://git.typetype.video/TypeType-Video)
 
 This repository is under the [MIT License](LICENSE); each component has its own. TypeType is not affiliated with YouTube, Google, Twitch, NicoNico or BiliBili.
+
+## Star history
+
+<a href="https://star-history.dera.page/#TypeType-Video/TypeType">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=TypeType-Video/TypeType&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=TypeType-Video/TypeType">
+    <img alt="Star history chart for TypeType" src="https://star-history.dera.page/svg?repos=TypeType-Video/TypeType">
+  </picture>
+</a>
+
+The chart is rendered by [SimRepo](https://github.com/Mubelotix/SimRepo), a
+token-free GitHub star history service.
