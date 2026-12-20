@@ -1,3 +1,27 @@
+# TypeType 1.24.1
+
+A small update that fixes ur history, the names in comments, and servers stuck behind a slow VPN.
+
+## Fixes
+
+- Removing a video from ur history now removes every time u watched it. Before, only the last one went away and the video came back.
+- Comments from some old YouTube channels show their author's name again instead of an empty one.
+
+Both work on the web and in every app, without updating the apps.
+
+## For self-hosters
+
+These two only concern servers that send YouTube through a VPN and let TypeType change its exit:
+
+- When the VPN becomes very slow, the server notices it and moves to another exit by itself. Before, it only moved when YouTube refused the exit.
+- After a move, videos work again as soon as YouTube answers, instead of waiting up to ten minutes for the VPN to report its public IP.
+
+Run the installer again to update.
+
+---
+
+If u want to help pay for the servers, there is [Ko-fi](https://ko-fi.com/typetypevideo), [Liberapay](https://liberapay.com/TypeType-Video) or [GitHub Sponsors](https://github.com/sponsors/Priveetee).
+
 # TypeType 1.24.0
 
 With TypeType 1.24.0, u can pause a video for hours and pick it up where u left it, arrange ur sidebar, and hide videos labeled as AI. Ur subscriptions come back faster, and ur phone can queue videos on ur TV.
