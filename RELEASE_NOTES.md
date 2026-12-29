@@ -1,3 +1,78 @@
+# TypeType 1.25.0
+
+## Sponsors
+
+<a href="https://github.com/Toastienergy"><img src="https://github.com/Toastienergy.png?size=128" alt="@Toastienergy" width="64" height="64"></a> <a href="https://github.com/tellur1an"><img src="https://github.com/tellur1an.png?size=128" alt="@tellur1an" width="64" height="64"></a>
+
+Thank u **@Toastienergy**, here every month since July, and **@tellur1an**, who joined in December!
+
+### Want to join them?
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Priveetee) [![Ko-fi](https://img.shields.io/badge/Ko--fi-FF6433?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/typetypevideo) [![Liberapay](https://img.shields.io/badge/Liberapay-F6C915?style=for-the-badge&logo=liberapay&logoColor=black)](https://liberapay.com/TypeType-Video)
+
+## What's new
+
+Send a video to ur TV, scroll through brand new Shorts, and stop seeing the videos u already watched or refused.
+
+## Play on TV
+
+![A video sent from the web to a TV where TypeType was closed](https://raw.githubusercontent.com/TypeType-Video/TypeType/v1.25.0/assets/releases/1.25.0/play-on-tv.webp)
+
+Press **Play on TV**, pick the TV, and the video goes on there from the same second (#509).
+
+- On Android TV, TypeType opens by itself, even when it was closed. Turn on "Open from another screen" once in the settings of the TV.
+- On Apple TV, TypeType has to be open.
+- The page becomes the remote: pause, skip, position.
+- "Play here" brings the video back, from where the TV was.
+- It needs TypeType TV 1.1.0 or TypeType for Apple TV 1.1.1. TypeType for Android 1.17.0 and TypeType for iOS 1.7.1 can send videos too.
+
+## Shorts
+
+![Scrolling through Shorts of different shapes on the web](https://raw.githubusercontent.com/TypeType-Video/TypeType/v1.25.0/assets/releases/1.25.0/shorts.webp)
+
+- A new player: one swipe or one notch of the wheel per Short, and the next one is already loaded.
+- The feed follows what u watch and what u skip. U can turn this off or clear it in the settings.
+- A Short u have seen does not come back.
+- Vertical, square, 4:3 and 16:9 videos keep their shape.
+- Comments open on the side while the video plays.
+- A Short can play again instead of leading to the next one (#518).
+- Every Short starts by itself (#514), and blocking a channel no longer stops the feed (#520).
+
+## Home and subscriptions
+
+- Videos u watched, videos u refused and blocked channels no longer come back (#522).
+- Home uses ur history from the first visit.
+- Music can stay off the home page (#523). It is still in search, subscriptions, history and playlists.
+- Subscriptions go back up to 300 videos per channel. The admin chooses how many.
+
+## Player and live streams
+
+- Live streams and replays start in a quality ur connection can follow.
+- A busy Twitch chat and Twitch captions no longer freeze the page.
+- Subtitles open in a language u read.
+- Subtitles and seek bar images are back on the YouTube videos that had lost them.
+- The queue stays when u open another video (#519).
+- The next video gets ready before the end.
+- BiliBili and NicoNico videos no longer stop when their links expire, and NicoNico lives no longer stall.
+- The ambient light has a subtle glow (#512).
+- Video.js shows the same quality names as YouTube (#513).
+- Phones and tablets show a single menu button (#510).
+
+## For self-hosters
+
+Run the installer again to update. Update the server before the apps: opening a closed TV, the new Shorts and the music setting need it.
+
+- Restarting the server no longer cuts live streams or open links. The first start on this version still renews them once.
+- Behind a VPN, when YouTube refuses the server, it tries other exits until one works.
+- `YOUTUBE_COMMENTS_FALLBACK_PROXY_URL` now covers searches too.
+- An admin setting sets the number of videos kept per channel, from 30 to 300. More videos use more memory.
+- The optional recommender now picks the Shorts too. `RECOMMENDER_WORKERS` and `RECOMMENDER_PICTURES` tune it, see [the docs](https://typetype-video.github.io/Docs-TypeType/self-hosting/recommender).
+- The privacy page says what Shorts, the music setting and Play on TV keep.
+
+---
+
+Come say hi on [Discord](https://discord.gg/SqgqYRFJvW)!
+
 # TypeType 1.24.1
 
 A small update that fixes ur history, the names in comments, and servers stuck behind a slow VPN.
